@@ -244,3 +244,35 @@ def learn(timeout=60, renew=15):
         raise OSError("No button seen. Point the remote straight at the blaster and try again.")
 
     return with_blaster(listen)
+
+
+def command_codes(device):
+    """Every command name the account lists for this device."""
+    strategy = getattr(device, "local_strategy", None) or {}
+    return sorted({*(device.function or {}), *(getattr(device, "status_range", None) or {}), *(device.status or {}),
+                   *(rule["status_code"] for rule in strategy.values())})
+
+
+def control_type(codes):
+    """Which of the two command styles a blaster speaks. Asking the blaster itself often gets no answer."""
+    if "ir_send" in codes or not {"control", "study_code", "key_study"} & set(codes):
+        return 1
+    return 2
+
+
+def add_blaster(device):
+    found = tinytuya.find_device(device.id)
+    if not found["ip"]:
+        raise OSError(f"{device.name} is not on this Wi-Fi.")
+    codes = command_codes(device)
+    data = load()
+    data["blaster"] = {"id": device.id, "key": device.local_key, "ip": found["ip"], "version": float(found["version"]),
+                       "control_type": control_type(codes), "category": device.category, "codes": codes}
+    save(data)
+
+
+def account_devices(user_code, info):
+    manager = Manager(CLIENT_ID, user_code, info["terminal_id"], info["endpoint"], info)
+    homes = manager.home_repository.query_homes()
+    devices = [d for h in homes for d in manager.device_repository.query_devices_by_home(h.id) if d.local_key and not d.sub]
+    return [d for d in devices if d.category in IR_CATEGORIES] or devices
