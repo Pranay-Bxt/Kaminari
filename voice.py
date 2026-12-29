@@ -8,9 +8,16 @@ import hashlib
 import hmac
 import json
 import re
+import threading
 import time
 
+from websockets.sync.client import connect
+
+SERVER = "wss://ws.sinric.pro:443/"
 FORMATS = {"key": r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}", "secret": r"\S{32,}", "device": r"[0-9a-f]{24}"}
+status = "Not set up."
+link = None
+changed = threading.Event()  # set when new codes are saved
 
 
 def wrong(codes):
@@ -60,3 +67,47 @@ def answer(raw, data):
                         "type": "response", "value": ask.get("value") or {}}, separators=(",", ":"))
     head = '{"header":{"payloadVersion":2,"signatureVersion":1},"payload":'
     return names, f'{head}{reply},"signature":{{"HMAC":"{sign(codes["secret"], reply)}"}}}}'
+
+
+def use(codes):
+    """Drops the old connection, if any, so listen() starts again with the saved codes."""
+    global status
+    status = "Connecting..." if codes else "Not set up."
+    changed.set()
+    if link:
+        link.close()
+
+
+def listen(load, press, note):
+    """Stays connected for as long as the app runs."""
+    global status, link
+    while True:
+        changed.clear()
+        try:
+            codes = load().get("google")
+            if not codes:
+                changed.wait()
+                continue
+            headers = {"appkey": codes["key"], "deviceids": codes["device"], "platform": "Python", "SDKVersion": "6.0.0"}
+            with connect(SERVER, additional_headers=headers) as link:
+                status = "Waiting for Sinric Pro to accept the codes..."  # with wrong ones it stays silent
+                for raw in link:
+                    status = "Connected."
+                    found = answer(raw, load())
+                    if not found:
+                        continue
+                    names, reply = found
+                    link.send(reply)  # before pressing: a look takes longer than Google waits
+                    if not names:
+                        ask = json.loads(reply)["payload"]
+                        note(f"Google {ask['action']} {ask['value']} matches nothing")
+                    for name in names:
+                        try:
+                            press(name)
+                            note(f"Google {name} sent")
+                        except Exception as e:
+                            note(f"Google {name} failed: {e}")
+            status = "Sinric Pro closed the connection. Are the three codes right?"
+        except Exception as e:
+            status = f"Not connected: {e}"
+        changed.wait(5)
