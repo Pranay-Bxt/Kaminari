@@ -1,0 +1,143 @@
+"""Run with: .venv\\Scripts\\python test_lights.py (needs no blaster)"""
+import json
+import tempfile
+import threading
+import urllib.error
+import urllib.request
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+import lights
+
+lights.DATA = Path(tempfile.mkdtemp()) / "data.json"
+lights.PHONE_LOG = lights.DATA.with_name("phone-log.txt")
+lights.GAP = 0
+
+names = ["Pink & Purple", "Pink", "Lights Off"]
+assert lights.find(names, "pink and purple") == ["Pink & Purple"]
+assert lights.find(names, "PURPLE") == ["Pink & Purple"]
+assert lights.find(names, "pink") == ["Pink"]
+assert lights.find(names, "green") == [] == lights.find(names, "")
+
+
+A, B, REAL = (lights.Blaster.pulses_to_base64([n] * 40) for n in (500, 600, 5000))
+EMPTY = "AAAAAAAAAAAC"  # what the real blaster sent for a press it missed
+assert lights.is_signal(REAL) and not any(map(lights.is_signal, (EMPTY, "", None, "not base64", 5)))
+
+
+class FakeBlaster:
+    where, sent, replies, modes = "10.0.0.9", [], [], []
+    checked = staticmethod(lights.Blaster.checked)
+
+    def __init__(self, saved):
+        self.ip, self.control_type = saved["ip"], saved["control_type"]
+
+    def heartbeat(self):
+        return None if self.ip == self.where else {"Err": "905", "Error": "Device Unreachable"}
+
+    def send_button(self, code):
+        self.sent.append(code)
+
+    def study_start(self):
+        self.modes.append("on")
+
+    def study_end(self):
+        self.modes.append("off")
+
+    def set_socketTimeout(self, seconds):
+        pass
+
+    def receive(self):
+        return self.replies.pop(0) if self.replies else None
+
+    def close(self):
+        pass
+
+
+def fails(action, part):
+    try:
+        action()
+    except OSError as e:
+        assert part in str(e), e
+    else:
+        raise AssertionError(f"expected a failure about: {part}")
+
+
+fails(lambda: lights.press("x") if "x" in lights.load()["buttons"] else lights.with_blaster(None), "not set up")
+lights.save({"blaster": {"id": "i", "key": "k", "ip": "10.0.0.1", "version": 3.5, "control_type": 1},
+             "buttons": {"Lamp pink": A, "Strip purple": B, "Bad": EMPTY}, "looks": {"Pink & Purple": ["Lamp pink", "Strip purple"]}})
+
+for codes, kind in ((["ir_send", "ir_study_code"], 1), (["control", "key_study"], 2), (["ir_send", "control"], 1), ([], 1)):
+    assert lights.control_type(codes) == kind, codes
+device = SimpleNamespace(id="new", name="Smart IR", local_key="secret", category="wnykq", function={}, status_range={},
+                         status={}, local_strategy={201: {"status_code": "ir_send"}})
+learned = lights.load()["buttons"]
+with patch.object(lights.tinytuya, "find_device", return_value={"ip": "10.0.0.5", "version": "3.5"}):
+    lights.add_blaster(device)
+kept = lights.load()
+assert kept["buttons"] == learned and kept["blaster"]["key"] == "secret" and kept["blaster"]["control_type"] == 1
+kept["blaster"]["ip"] = "10.0.0.1"
+lights.save(kept)
+
+with patch.object(lights, "connect", FakeBlaster), \
+        patch.object(lights.tinytuya, "find_device", return_value={"ip": "10.0.0.9", "version": "3.5"}) as search:
+    lights.press("Pink & Purple")
+    assert FakeBlaster.sent == [A, B], "a look presses its buttons in order"
+    assert lights.load()["blaster"]["ip"] == "10.0.0.9", "a moved blaster is found and remembered"
+    lights.press("Lamp pink")
+    assert FakeBlaster.sent == [A, B, A] and search.call_count == 1
+
+    data = lights.load()
+    data["buttons"].update({"Strip on": REAL, "Strip off": REAL})
+    data["looks"]["All off"] = ["Lamp pink", "Strip off"]
+    lights.save(data)
+    for name, sent in (("Strip on", [REAL]), ("Strip on", []), ("All off", [A, REAL]), ("All off", [A]), ("Strip on", [REAL])):
+        FakeBlaster.sent.clear()
+        lights.press(name)
+        assert FakeBlaster.sent == sent, f"{name}: the strip's power is only sent when it has to change"
+
+    FakeBlaster.replies = [None, {"Err": "904"}, {"dps": {"201": "x"}}, {"dps": {"202": EMPTY}}, {"dps": {"202": REAL}}]
+    assert lights.learn() == REAL
+    assert FakeBlaster.modes == ["off", "on", "off", "on", "off"], "an unread press switches learning on again; it ends off"
+    FakeBlaster.replies = [{"dps": {"202": EMPTY}}]
+    fails(lambda: lights.learn(0.05), "could not read it")
+    FakeBlaster.replies = []
+    fails(lambda: lights.learn(0.05), "No button seen")
+    fails(lambda: lights.press("Bad"), "Map it again")
+
+    server = lights.Server(("127.0.0.1", 0), lights.Phone)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{server.server_port}"
+
+    def ask(path, method="GET"):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(base + path, method=method)) as r:
+                return r.status, r.read().decode()
+        except urllib.error.HTTPError as e:
+            return e.code, e.read().decode()
+
+    status, text = ask("/")
+    assert status == 200 and "app.js" in text
+    assert all(ask(path)[0] == 200 for path in ("/?from=home", "/kit.css", "/app.css", "/app.js", "/scanner.js", "/app.webmanifest"))
+    shown = json.loads(ask("/state")[1])
+    assert shown["looks"]["Pink & Purple"] == ["Lamp pink", "Strip purple"] and shown["recent"][-1] == "Strip on"
+    assert shown.keys() == {"looks", "buttons", "strip_on", "recent", "address"} and A not in json.dumps(shown), "no key, no signals"
+    FakeBlaster.sent.clear()
+    assert ask("/press/Pink%20%26%20Purple") == (200, "Sent Pink & Purple.")
+    assert ask("/press/Lamp%20pink", "POST")[0] == 200
+    assert FakeBlaster.sent == [A, B, A]
+    assert ask("/press/pink%20and%20purple") == (200, "Sent Pink & Purple.")  # the way Siri writes it
+    assert ask("/press/")[0] == 404 and ask("/press/nope")[0] == 404 and ask("/data.json")[0] == 404
+    FakeBlaster.where, search.return_value = "gone", {"ip": None, "version": None}
+    assert ask("/press/Lamp%20pink") == (502, "The IR blaster is not on this Wi-Fi. Is it plugged in?")
+    assert ask("/show")[0] == 404, "there is no window to show"
+    lights.Phone.show = threading.Event()
+    assert ask("/show")[0] == 200 and lights.Phone.show.is_set()
+    lights.Phone.show = None
+    try:
+        lights.Server(("127.0.0.1", server.server_port), lights.Phone)
+        raise AssertionError("a second copy must not share the port")
+    except OSError:
+        pass
+print("ok")
