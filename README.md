@@ -68,3 +68,13 @@ Open the address shown at the bottom of the mapping window in Safari, then **Sha
 - **Siri:** make a shortcut named Kaminari with **Ask for Input** (text, "Which look?"), then **URL Encode**, then **Get Contents of URL** with `http://<your laptop's address>:4300/press/` followed by the encoded text. Say "Hey Siri, Kaminari", then a look. Small mistakes in the name are fine.
 
 The laptop has to be awake with the app running. Closing the window does not stop it; **Quit** in the mapping window does.
+
+### Without the laptop
+
+`phone.py` runs in the free app **a-Shell mini** and talks to the blaster by itself. It needs a blaster with protocol 3.5.
+
+1. Double-click `Copy to iPhone.cmd` and scan the code with the iPhone.
+2. In Shortcuts, use **Open URLs** with `ashell:python3 kaminari.py`, and add it to the Home Screen.
+3. For a sticker, use a-Shell's **Execute Command** with `python3 kaminari.py Neon Tokyo`.
+
+Copy it again after you add looks. The phone and the laptop each remember whether the strip is on, so **Swap them** in the Strip view puts it right if they disagree.
