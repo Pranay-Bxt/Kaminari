@@ -1,0 +1,11 @@
+# Your own data: the blaster key, the mapped buttons and the logs
+data*.json
+*.part
+last-map.txt
+phone-log.txt
+# The iPhone copy has the blaster key inside
+kaminari.py
+kaminari-state.json
+
+.venv/
+__pycache__/
