@@ -166,3 +166,50 @@ def find_blaster(key):
 
     with ThreadPoolExecutor(64) as pool:
         return next(filter(None, pool.map(try_one, range(1, 255))), None)
+
+
+def load():
+    saved = json.loads(SAVED.read_text()) if SAVED.exists() else {}
+    return {"strip_on": BUNDLE["strip_on"], "ip": BUNDLE["blaster"]["ip"], "recent": [], **saved}
+
+
+def save(now):
+    part = SAVED.with_suffix(".part")
+    part.write_text(json.dumps(now))
+    part.replace(SAVED)
+
+
+def connect(now):
+    key = BUNDLE["blaster"]["key"].encode("latin1")
+    try:
+        return Blaster(now["ip"], key)
+    except OSError:
+        try:
+            ip = find_blaster(key)
+        except OSError:
+            ip = None
+        if not ip:
+            raise OSError("The IR blaster did not answer. Is this iPhone on your home Wi-Fi, and a-Shell allowed under "
+                          "Settings > Privacy > Local Network?") from None
+        now["ip"] = ip
+        return Blaster(ip, key)
+
+
+def press(name):
+    with one_at_a_time:
+        now = load()
+        blaster = connect(now)
+        try:
+            for step in BUNDLE["looks"].get(name) or [name]:
+                wanted = SWITCHES.get(step)
+                if wanted is not None and now["strip_on"] == wanted:
+                    continue
+                blaster.press(BUNDLE["buttons"][step])
+                if wanted is not None:
+                    now["strip_on"] = wanted
+                    save(now)
+                time.sleep(GAP)
+        finally:
+            blaster.close()
+        now["recent"] = [*now["recent"], name][-100:]
+        save(now)
