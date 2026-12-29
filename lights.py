@@ -551,3 +551,53 @@ class Window(tk.Tk):
         if name in data[own] and not messagebox.askyesno(NAME, f"Replace {name}?"):
             return None
         return name
+
+    def show_learn(self):
+        self.clear()
+        self.label("1. Type a name for the button, for example: Stand blue (LED stand) or Strip pink (LED strip)\n2. Click Map\n"
+                   "3. Hold your remote close to the blaster and press that button once")
+
+        def start():
+            name = self.named(field.get().strip(), "buttons", "looks")
+            if name:
+                self.work(f"NOW press {name} on your remote, close to the blaster. You have a minute...", learn, lambda code: finish(name, code))
+
+        def finish(name, code):
+            data = load()
+            data["buttons"][name] = code
+            save(data)
+            self.show_learn()
+            self.say(f"Mapped {name}. Type the next one, or click Back to try it.")
+        field = self.entry(start)
+        self.button("Map", start)
+        self.button("Back", self.show_home, BG)
+        self.say("")
+
+    def show_look(self):
+        self.clear()
+        steps = []
+        self.label("Name the look, for example: Pink Purple. Then click its buttons in the order to press them.")
+
+        def add(name):
+            steps.append(name)
+            self.say(" > ".join(steps))
+
+        def undo():
+            del steps[-1:]
+            self.say(" > ".join(steps))
+
+        def keep():
+            name = self.named(field.get().strip(), "looks", "buttons")
+            if name and not steps:
+                return self.say("Click at least one button.")
+            if name:
+                data = load()
+                data["looks"][name] = steps
+                save(data)
+                self.show_home()
+        field = self.entry(keep)
+        self.grid_of(load()["buttons"], add)
+        self.button("Save look", keep)
+        self.button("Undo last", undo, BG)
+        self.button("Back", self.show_home, BG)
+        self.say("")
