@@ -210,3 +210,37 @@ def press(name):
 
     with_blaster(send)
     recent.append(name)
+
+
+def learn(timeout=60, renew=15):
+    def restart(blaster):
+        blaster.study_end()
+        time.sleep(0.3)  # sent back to back, the blaster may stay out of learn mode
+        blaster.study_start()
+
+    def listen(blaster):
+        blaster.set_socketTimeout(1)
+        heard, unread = [], False
+        restart(blaster)
+        start = renewed = time.monotonic()
+        try:
+            while time.monotonic() < start + timeout:
+                reply = blaster.receive()
+                if reply:
+                    heard.append(f"{time.monotonic() - start:.1f}s {json.dumps(reply, default=str)}")
+                code = ((reply or {}).get("dps") or {}).get(LEARNED[blaster.control_type])
+                if clean(code):
+                    return clean(code)
+                unread = unread or bool(code)
+                # Learn mode ends by itself after a while, and after a press it could not read.
+                if code or time.monotonic() - renewed > renew:
+                    restart(blaster)
+                    renewed = time.monotonic()
+        finally:
+            DATA.with_name("last-map.txt").write_text("\n".join(heard) or "nothing heard", encoding="utf-8")
+            blaster.study_end()
+        if unread:
+            raise OSError("The blaster noticed the remote but could not read it. Try a little further away, and press once, briefly.")
+        raise OSError("No button seen. Point the remote straight at the blaster and try again.")
+
+    return with_blaster(listen)
