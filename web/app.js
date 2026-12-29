@@ -209,3 +209,57 @@ async function refresh() {
   if (typeof data.strip_on === "boolean") (lamps.Strip ??= {}).on = data.strip_on;
   show();
 }
+
+// ---------- Sending ----------
+
+let toastTimer;
+function toast(text, bad = false, stay = false) {
+  const t = $("#toast");
+  clearTimeout(toastTimer);
+  t.textContent = text;
+  t.classList.toggle("bad", bad);
+  t.classList.add("up");
+  if (!stay) toastTimer = setTimeout(() => t.classList.remove("up"), bad ? 7000 : 2600);
+}
+
+let line = Promise.resolve();
+function send(button) {
+  const name = button.dataset.name;
+  button.classList.add("sending");
+  line = line.then(async () => {
+    toast(`Sending ${name}`, false, true);
+    try {
+      const r = await fetch(`/press/${encodeURIComponent(name)}`, { method: "POST" });
+      if (!r.ok) return toast(await r.text(), true);
+      apply(lamps, name);
+      show();
+      const [lamp, what] = split(name);
+      const ignored = lamp === "Strip" && lamps.Strip?.on === false && !["off", "fix on-off"].includes(what);
+      ignored ? toast("The strip is off, so it ignored that. Tap On first.", true) : toast(`${name} sent`);
+    } catch {
+      toast(noAnswer(), true);
+    } finally {
+      button.classList.remove("sending");
+    }
+  });
+}
+
+/** The signature moment: a look's colours bloom from the finger and settle into the lamps. */
+function bloom(name, x, y) {
+  if (still.matches) return;
+  const after = replay([name]);
+  LAMPS.forEach((lamp, i) => {
+    const glow = glowOf(after[lamp]), target = $(`#looks .light.${lamp}`)?.getBoundingClientRect();
+    if (!glow || !target) return;
+    const el = make("span", isEffect(after[lamp]) ? "bloom fx" : "bloom");
+    el.style.setProperty("--c", glow);
+    $("#sky").append(el);
+    const at = (px, py, s) => `translate(${px}px, ${py}px) scale(${s})`;
+    const side = i ? 60 : -60, tx = target.x + target.width / 2, ty = target.y + target.height / 2;
+    el.animate([
+      { transform: at(x, y, 0.05), opacity: 0 },
+      { transform: at(x + side, y - 40, 1), opacity: 0.75, offset: 0.45 },
+      { transform: at(tx, ty, 0.25), opacity: 0 },
+    ], { duration: 1100, easing: "cubic-bezier(.2,.8,.2,1)" }).finished.finally(() => el.remove());
+  });
+}
