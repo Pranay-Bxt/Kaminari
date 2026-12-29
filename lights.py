@@ -29,6 +29,8 @@ import tinytuya
 from tinytuya.Contrib.IRRemoteControlDevice import IRRemoteControlDevice
 from tuya_sharing import LoginControl, Manager
 
+import voice
+
 NAME = "Kaminari"
 DATA = Path(__file__).with_name("data.json")
 PHONE_LOG = DATA.with_name("phone-log.txt")
@@ -213,7 +215,7 @@ def press(name):
 
 
 def note(line):
-    """Keeps the last 200 presses that came from outside the laptop, to see why a sticker did nothing."""
+    """Keeps the last 200 presses that came from outside the laptop, to see why a sticker or Google did nothing."""
     old = PHONE_LOG.read_text(encoding="utf-8").splitlines() if PHONE_LOG.exists() else []
     PHONE_LOG.write_text("\n".join([*old[-199:], f"{time.strftime('%d %b %H:%M:%S')} {line}"]) + "\n", encoding="utf-8")
 
@@ -528,6 +530,7 @@ class Window(tk.Tk):
         row = tk.Frame(self.body, bg=BG)
         row.pack(fill="x", pady=4)
         self.make_button(row, "Set up the blaster again", self.show_login, BG).pack(side="left", fill="x", expand=True)
+        self.make_button(row, "Google Assistant", self.show_google).pack(side="left", fill="x", expand=True)
         if Phone.show:
             self.make_button(row, "Quit (stops the iPhone app and stickers)", self.destroy, BG).pack(side="left", fill="x", expand=True)
         self.say(f"On the iPhone: {address()}")
@@ -606,6 +609,54 @@ class Window(tk.Tk):
         self.button("Back", self.show_home, BG)
         self.say("")
 
+    def show_google(self):
+        self.clear()
+        data = load()
+        if data.get("google"):
+            numbers = voice.number_looks(data)
+            save(data)
+            self.label("In Google Home, make one routine per look: your phrase, then set the brightness of this light to its number.")
+            self.label("\n".join(f"{look}: {n}%" for look, n in numbers.items()) + "\n\nTurning the light off sends All off.")
+            self.button("Disconnect Google", self.drop_google)
+        else:
+            fields = {}
+
+            def keep():
+                codes = {name: field.get().strip() for name, field in fields.items()}
+                bad = voice.wrong(codes)
+                if bad:
+                    return self.say(f"That {titles[bad]} does not look right. Copy it again from Sinric Pro.")
+                now = load()
+                now["google"] = codes
+                save(now)
+                voice.use(codes)
+                self.show_google()
+            titles = {"key": "App Key", "secret": "App Secret", "device": "Device ID"}
+            self.label("Copy these three from your Sinric Pro account. They stay on this laptop.")
+            for name, title in titles.items():
+                self.label(title, color=DIM)
+                fields[name] = self.entry(keep)
+            fields["key"].focus()
+            self.button("Connect", keep)
+        self.button("Back", self.show_home, BG)
+        self.say(voice.status)
+        self.watch_google(self.body.winfo_children()[0])
+
+    def watch_google(self, screen):
+        """Keeps the connection's status on show until another screen replaces this one."""
+        if screen.winfo_exists():
+            if load().get("google"):
+                self.say(f"Google: {voice.status}")
+            self.after(1000, lambda: self.watch_google(screen))
+
+    def drop_google(self):
+        if messagebox.askyesno(NAME, "Disconnect Google? Your looks stay, but the speaker stops working until you connect again."):
+            data = load()
+            data.pop("google", None)
+            save(data)
+            voice.use(None)
+            self.show_google()
+
 
 def command(text):
     data = load()
@@ -636,6 +687,8 @@ def main(args):
             return open_page()
         except OSError:
             pass  # something else uses the port
+    if server:
+        threading.Thread(target=voice.listen, args=(load, press, note), daemon=True).start()
     if args:
         server.serve_forever()
     if server:
