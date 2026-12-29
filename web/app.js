@@ -380,6 +380,46 @@ new ResizeObserver(() => { notch(); if (active >= 0) go(active, "instant"); }).o
 // Browsers can leave the keyboard outline on a button that was only clicked.
 addEventListener("click", (e) => { if (e.detail) e.target.closest?.("button")?.blur(); });
 
+// ---------- Theme ----------
+
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  $('meta[name="theme-color"]').content = t === "dark" ? "#0e0e11" : "#ececee";
+  $("#theme use").setAttribute("href", t === "dark" ? "#i-sun" : "#i-moon");
+  $("#theme").setAttribute("aria-label", `Switch to ${t === "dark" ? "light" : "dark"} mode`);
+}
+$("#theme").onclick = () => {
+  const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  try { localStorage.setItem("theme", t); } catch {}
+  setTheme(t);
+};
+setTheme(document.documentElement.dataset.theme);
+
+// ---------- The light that follows the pointer (the kit's spotlight.ts) ----------
+
+const SPOT = ".glass-card:not(.glass-badge)", REACH = 220;
+function paint(el, px, py) {
+  const r = el.getBoundingClientRect(), x = px - r.left, y = py - r.top;
+  if (!(x > -REACH && y > -REACH && x < r.width + REACH && y < r.height + REACH)) return el.style.removeProperty("--spot");
+  el.style.setProperty("--mx", `${x}px`);
+  el.style.setProperty("--my", `${y}px`);
+  el.style.setProperty("--spot", "1");
+}
+let frame = 0;
+addEventListener("pointermove", (e) => {
+  if (e.pointerType !== "mouse" || frame) return;
+  frame = requestAnimationFrame(() => { frame = 0; $$(SPOT).forEach((el) => paint(el, e.clientX, e.clientY)); });
+}, { passive: true });
+document.addEventListener("pointerleave", () => $$(SPOT).forEach((el) => el.style.removeProperty("--spot")));
+addEventListener("pointerdown", (e) => {
+  const el = e.pointerType !== "mouse" && e.target.closest?.(SPOT);
+  if (!el) return;
+  paint(el, e.clientX, e.clientY);
+  el.classList.add("lit");
+  const off = () => { setTimeout(() => el.classList.remove("lit"), 350); for (const t of ["pointerup", "pointercancel"]) removeEventListener(t, off); };
+  for (const t of ["pointerup", "pointercancel"]) addEventListener(t, off);
+}, { passive: true });
+
 // ---------- Start ----------
 
 const first = Math.max(0, HASHES.indexOf(location.hash));
