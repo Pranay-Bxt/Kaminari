@@ -1,6 +1,6 @@
 # Kaminari
 
-One tap changes your infrared LED lights: from an iPhone, an NFC sticker, Siri or a Windows laptop.
+One tap changes your infrared LED lights: from an iPhone, an NFC sticker, Siri, Google Assistant or a Windows laptop.
 
 ![Kaminari on a laptop](docs/laptop.png)
 
@@ -78,6 +78,21 @@ The laptop has to be awake with the app running. Closing the window does not sto
 3. For a sticker, use a-Shell's **Execute Command** with `python3 kaminari.py Neon Tokyo`.
 
 Copy it again after you add looks. The phone and the laptop each remember whether the strip is on, so **Swap them** in the Strip view puts it right if they disagree.
+
+## Google Assistant
+
+Google cannot see remotes that were added with DIY, and it will not open a link on your own Wi-Fi. The way around it is [Sinric Pro](https://sinric.pro/), a service that shows home-made devices to Google Home. It is free for three devices, and this needs one.
+
+    You > Google > Sinric Pro > Kaminari on your laptop > the blaster > your lights
+
+The laptop calls out to Sinric Pro, so no port is opened. Google sees one light. Turning it off sends your look **All off**, and setting it to 2% sends **look number 2**: the percentage is only a way to pass a number.
+
+1. In Sinric Pro, open **Devices > Add Device**. Name it `Kaminari` and choose the type **Smart Light Bulb**, not Switch.
+2. In Kaminari, click the sliders icon, then **Google Assistant**. Paste the App Key, App Secret and Device ID, and wait for "Google: Connected". The window then shows the number of each look.
+3. In the Google Home app, choose **Add > Works with Google Home > Sinric Pro** and sign in.
+4. Say "Hey Google, set Kaminari to 2 percent".
+
+It works with Google Assistant speakers and with Gemini on Android, and away from home too. It was tested with a Mi Smart Speaker and a Samsung tablet. The laptop has to be awake with the app running.
 
 ## When something does not work
 
