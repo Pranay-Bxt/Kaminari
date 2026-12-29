@@ -332,3 +332,58 @@ views.addEventListener("click", (e) => {
   }
   send(b);
 });
+
+// ---------- Mapping happens in the laptop's own window ----------
+
+$("#setup").hidden = !local;
+$("#setup").onclick = async () => {
+  const r = await fetch("/show", { method: "POST" }).catch(() => null);
+  if (!r?.ok) toast("That window did not open. Close the app and open it again from the desktop.", true);
+};
+addEventListener("focus", () => refresh()); // something may have been mapped there
+
+// ---------- Moving between views ----------
+
+const HASHES = ["#looks", "#stand", "#strip"];
+let active = -1;
+function setActive(i) {
+  if (i === active) return;
+  active = i;
+  for (const b of $$("[data-go]:not(.logo-button)")) +b.dataset.go === i ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current");
+  $$(".panel").forEach((p, n) => { p.inert = n !== i; });
+  history.replaceState(null, "", HASHES[i]);
+  beam();
+}
+function beam() {
+  const on = $(".views [aria-current]");
+  if (on) Object.assign($(".beam").style, { left: `${on.offsetLeft + 14}px`, width: `${on.offsetWidth - 28}px` });
+}
+const smooth = () => (still.matches ? "auto" : "smooth");
+const go = (i, behavior = smooth()) => views.scrollTo({ left: i * views.clientWidth, behavior });
+for (const b of $$("[data-go]")) b.onclick = () => (+b.dataset.go === active ? $$(".panel")[active].scrollTo({ top: 0, behavior: smooth() }) : go(+b.dataset.go));
+views.addEventListener("scroll", () => setActive(Math.round(views.scrollLeft / views.clientWidth)), { passive: true });
+addEventListener("hashchange", () => go(Math.max(0, HASHES.indexOf(location.hash))));
+
+// The bar is one piece of glass that dips around its buttons (the kit's NotchNavbar).
+function notch() {
+  const n = $("#notch"), w = innerWidth, x0 = n.offsetLeft, x1 = x0 + n.offsetWidth, top = n.offsetTop, h = 25;
+  const lower = (inset) => {
+    const bar = top + 40 - inset, dip = top + 64 - inset;
+    return `H${x0} C${x0 + h} ${bar} ${x0 + h} ${dip} ${x0 + 50} ${dip} H${x1 - 50} C${x1 - h} ${dip} ${x1 - h} ${bar} ${x1} ${bar} H${w}`;
+  };
+  Object.assign($("#nav-shape").style, { height: `${top + 64}px`, clipPath: `path('M0 0 V${top + 40} ${lower(0)} V0 Z')` });
+  $$("#nav-lines path").forEach((p, i) => p.setAttribute("d", `M0 ${top + 40 - (i ? 3.5 : 0.5)} ${lower(i ? 3.5 : 0.5)}`));
+  beam();
+}
+new ResizeObserver(() => { notch(); if (active >= 0) go(active, "instant"); }).observe($("#root"));
+
+// Browsers can leave the keyboard outline on a button that was only clicked.
+addEventListener("click", (e) => { if (e.detail) e.target.closest?.("button")?.blur(); });
+
+// ---------- Start ----------
+
+const first = Math.max(0, HASHES.indexOf(location.hash));
+setActive(first);
+go(first, "instant");
+refresh();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); }); // a sticker may have changed the lights
