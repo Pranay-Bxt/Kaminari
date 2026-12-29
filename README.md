@@ -128,6 +128,8 @@ The device is its name in Google Home, a dash, and its room, spelled exactly the
 | A light flickers on and off | It acts on every repeat of a signal. The strip's signals are therefore sent once. |
 | An effect look lands on another effect | Remotes can only step to the next effect, not pick one. |
 | Stickers stopped working | The router gave the laptop a new address. Reserve its address in the router. |
+| Google stays on "Waiting for Sinric Pro to accept the codes" | One of the three codes is wrong or in the wrong box. |
+| Google answers but the lights do nothing | Look in `phone-log.txt`. It lists everything Google asked for. If nothing arrived, the phrase or the automation is the problem. |
 
 `.venv\Scripts\python listen.py 60` prints everything the blaster hears for a minute.
 
@@ -138,7 +140,8 @@ The device is its name in Google Home, a dash, and its room, spelled exactly the
 
 ## Keep it private
 
-- `data.json` holds your blaster's key. So does the copy of `kaminari.py` on your phone. Git ignores both; do not share them.
+- `data.json` holds your blaster's key and your Sinric Pro codes. So does the copy of `kaminari.py` on your phone. Git ignores both; do not share them.
+- Sinric Pro sees when Google uses the lights, and can send looks. It never gets the blaster's key.
 - There is no password. Anyone on your Wi-Fi can press the buttons, so **never open a port on your router** for this. To use it away from home, use a private network such as Tailscale.
 
 ## Files
@@ -149,10 +152,11 @@ The device is its name in Google Home, a dash, and its room, spelled exactly the
 | `web/` | The page you see on the laptop and the phone |
 | `family.py`, `presets.py` | Ready-made buttons and looks |
 | `phone.py`, `copy_to_phone.py` | The iPhone version without a laptop |
+| `voice.py` | Google Assistant, through Sinric Pro |
 | `listen.py`, `test_lights.py` | Finding problems, and the tests |
 
 ## Credits
 
 - [TinyTuya](https://github.com/jasonacox/tinytuya) talks to the blaster.
 - The background is [Scanner by React Bits](https://reactbits.dev/c/backgrounds/scanner), under its own licence in `web/scanner.LICENSE.md`.
-- Not connected to Philips, HomeMate or Tuya.
+- Not connected to Philips, HomeMate, Tuya, Google or Sinric Pro.
