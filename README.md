@@ -155,6 +155,10 @@ The device is its name in Google Home, a dash, and its room, spelled exactly the
 | `voice.py` | Google Assistant, through Sinric Pro |
 | `listen.py`, `test_lights.py` | Finding problems, and the tests |
 
+## Licence
+
+[MIT](LICENSE): use it, change it and share it, as long as the copyright notice stays. The one exception is the background in `web/scanner.js`, which has [its own licence](web/scanner.LICENSE.md) and may not be sold on its own.
+
 ## Credits
 
 - [TinyTuya](https://github.com/jasonacox/tinytuya) talks to the blaster.
