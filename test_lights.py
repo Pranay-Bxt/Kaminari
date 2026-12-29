@@ -167,3 +167,16 @@ assert lights.clean("9wAFY3YAn5N2AND7") is None
 purple = ("CQmfAfADnwFUAfADVAHwA1QB8ANUAfADnwHwA/ADnwFUAfADnwHxy1QB8APwA58B8AOfAVQB8ANUAfADVAHwA1QB8ANUAfAD8AOfAVQB8ANUAWkC8AOfAVQB8ANUAfAD8AOfAfADnwHwA58B8APVAfADnwHwA58BVAHwA1QBpmdUAfAD8AOfAfAD1QFUAfADnwHwA1QB8AOfAfADnwHwA/AD1QFUAfADVAHQ+w==")  # a real tap on the colour wheel
 assert lights.strip_bits(lights.Blaster.base64_to_pulses(purple)) == "01100000100", "the check bits are dropped"
 print("strip ok")
+
+import presets
+
+data["looks"] = {}
+presets.add(data)
+assert len(data["looks"]) == 10 and "Neon Tokyo" not in data["looks"], "no looks for a light you do not have"
+data["buttons"]["Strip red"] = "mine"
+presets.add(data, strip=True)
+assert data["buttons"]["Strip red"] == "mine" and lights.clean(data["buttons"]["Strip purple"]) == data["buttons"]["Strip purple"]
+assert {step for steps in data["looks"].values() for step in steps} <= set(data["buttons"])
+assert data["looks"]["Stand brightness 2"] == ["Stand dimmer"] * 5 + ["Stand brighter"]
+assert data["looks"]["Stand brightness 5"] == ["Stand brighter"] * 5 + ["Stand dimmer"]
+print("presets ok")
