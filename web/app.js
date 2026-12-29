@@ -51,3 +51,95 @@ function replay(list) {
 const glowOf = (l = {}) => (l.on === false ? null : l.effect ? "var(--accent-glow)" : LIGHT[l.light] ?? null);
 const isEffect = (l = {}) => l.on !== false && !!l.effect; // shown as a rainbow
 const wordOf = (l = {}) => (l.on === false ? "Off" : l.effect ? "Effect" : l.light ? say(l.light) : l.on ? "On" : "Not sent yet");
+
+// ---------- Building the views ----------
+
+function make(tag, className = "", props = {}, ...children) {
+  const el = Object.assign(document.createElement(tag), props);
+  if (className) el.className = className;
+  el.append(...children);
+  return el;
+}
+function icon(id) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.innerHTML = `<use href="#i-${id}"/>`;
+  svg.setAttribute("aria-hidden", "true");
+  return svg;
+}
+/** The room, lit the way a look leaves the lamps. */
+function room(after) {
+  const svg = icon("");
+  svg.setAttribute("class", "room");
+  svg.setAttribute("viewBox", "0 14 320 200");
+  svg.innerHTML = '<use href="#room"/>';
+  for (const lamp of LAMPS) {
+    const glow = glowOf(after[lamp]), key = `--${lamp.toLowerCase()}`;
+    svg.style.setProperty(key, isEffect(after[lamp]) ? `url(#g-fx${key}) #b06bff` : IN_ROOM[`${lamp} ${after[lamp]?.light}`] ?? glow ?? "#000");
+    svg.style.setProperty(`${key}-on`, glow ? 1 : 0);
+  }
+  return svg;
+}
+/** A button that sends one name. Every name on the page goes through here. */
+function sender(name, className, ...inside) {
+  const b = make("button", className, { type: "button" }, ...inside);
+  b.dataset.name = name;
+  b.setAttribute("aria-label", name);
+  return b;
+}
+
+const disc = (name, what) => {
+  const round = make("span", "disc glass-card glass-badge");
+  round.style.setProperty("--glow", LIGHT[what]);
+  return sender(name, "colour", round, make("span", "caption", { textContent: say(what) }));
+};
+const nudge = (name, sign) => sender(name, "icon-button edge", icon(sign));
+
+function tile(title, ...content) {
+  return make("section", "tile group", {}, make("div", "group-head", {}, make("h2", "", { textContent: title })), ...content);
+}
+function rowOf(title, minus, plus, steps = []) {
+  const row = make("div", "control", {}, make("div", "control-head", {}, make("h3", "", { textContent: title }),
+    make("div", "nudges", {}, ...[minus && nudge(minus, "minus"), plus && nudge(plus, "plus")].filter(Boolean))));
+  if (steps.length) row.append(make("div", "steps", {}, ...steps));
+  return row;
+}
+
+function lampView(lamp) {
+  const left = new Set(names().filter((n) => split(n)[0] === lamp && (data.buttons.includes(n) || isLevel(n))));
+  const take = (what) => (left.delete(`${lamp} ${what}`) ? `${lamp} ${what}` : null);
+  const page = $(`#${lamp}`), parts = [];
+
+  const power = ["on", "off"].map((w) => [w, take(w)]).filter(([, n]) => n)
+    .map(([w, n]) => sender(n, "btn-glass power", icon("power"), make("span", "", { textContent: say(w) })));
+  const swap = take("fix on-off");
+  const head = make("section", `lamp-card glass-card ${lamp}`, {},
+    make("span", `light ${lamp}`), make("div", "lamp-words", {}, make("h1", "", { textContent: `LED ${lamp.toLowerCase()}` }), make("p", "word")),
+    make("div", "powers", {}, ...power));
+  head.dataset.lamp = lamp;
+  parts.push(head);
+
+  const discs = (list) => Object.keys(list).map((w) => [w, take(w)]).filter(([, n]) => n).map(([w, n]) => disc(n, w));
+  const colours = discs(COLOURS), whites = discs(WHITES);
+  if (colours.length) parts.push(tile("Colours", make("div", "colours", {}, ...colours)));
+  if (whites.length) parts.push(tile("White light", make("div", "colours", {}, ...whites)));
+
+  const step = (what, label) => { const n = take(what); return n && sender(n, "step", label); };
+  const numbered = (kind) => [...left].map((n) => split(n)[1].match(`^${kind} (\\d+)$`)).filter(Boolean)
+    .sort((a, b) => a[1] - b[1]).map((m) => step(m[0], m[1] > 9 ? `${m[1]}%` : m[1]));
+  const levels = [step("dim", "Dim"), ...numbered("brightness"), step("bright", "Full")].filter(Boolean);
+  const dimmer = take("dimmer"), brighter = take("brighter");
+  if (levels.length || dimmer || brighter) parts.push(make("section", "tile group", {}, rowOf("Brightness", dimmer, brighter, levels)));
+
+  const speeds = numbered("speed");
+  const effects = [["Mode", "mode-", "mode+", []], ["Speed", "speed-", "speed+", speeds], ["Music mode", "sound mode-", "sound mode+", []]]
+    .map(([title, a, b, steps]) => [title, take(a), take(b), steps]).filter(([, a, b, steps]) => a || b || steps.length).map((r) => rowOf(...r));
+  const tall = effects.length && tile("Effects", ...effects);
+  if (tall) parts.push(tall);
+
+  const timers = [["timer 1H", "1 hour"], ["timer 2H", "2 hours"]].map(([w, label]) => step(w, label)).filter(Boolean);
+  if (timers.length && tall) tall.classList.add("tall"); // Brightness and Timer stack beside it
+  if (timers.length) parts.push(tile("Timer", make("div", "steps", {}, ...timers)));
+  if (left.size) parts.push(tile("More buttons", make("div", "pills", {}, ...[...left].map((n) => sender(n, "btn-glass", say(split(n)[1]))))));
+  if (swap) parts.push(make("p", "swap", {}, "On and off the wrong way round?", sender(swap, "btn-quiet", "Swap them")));
+  page.replaceChildren(...parts);
+}
