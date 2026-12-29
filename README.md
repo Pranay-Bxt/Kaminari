@@ -57,3 +57,14 @@ Start each name with `Stand` or `Strip`, followed by what it does, such as `Stan
 | Both, or you mapped your own | Run `.venv\Scripts\python presets.py` for levels and starter looks |
 
 Then click **Combine buttons into one look** to make your own.
+
+## On the iPhone
+
+![Looks, Stand and Strip on an iPhone](docs/iphone.png)
+
+Open the address shown at the bottom of the mapping window in Safari, then **Share > Add to Home Screen**.
+
+- **NFC sticker:** press and hold any button and copy its link. In Shortcuts: **Automation > + > NFC**, scan the sticker, choose to run without asking, add **Get Contents of URL** and paste the link.
+- **Siri:** make a shortcut named Kaminari with **Ask for Input** (text, "Which look?"), then **URL Encode**, then **Get Contents of URL** with `http://<your laptop's address>:4300/press/` followed by the encoded text. Say "Hey Siri, Kaminari", then a look. Small mistakes in the name are fine.
+
+The laptop has to be awake with the app running. Closing the window does not stop it; **Quit** in the mapping window does.
