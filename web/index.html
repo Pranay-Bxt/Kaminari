@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kaminari</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kaminari">
+<meta name="theme-color" content="#0e0e11">
+<link rel="manifest" href="/app.webmanifest">
+<link rel="apple-touch-icon" href="/icon.png?kaminari">
+<link rel="icon" href="/icon.png?kaminari">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||"dark"}catch{}</script>
+<link rel="stylesheet" href="/kit.css">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<canvas id="scanner" aria-hidden="true"></canvas>
+<svg width="0" height="0" class="defs" aria-hidden="true">
+  <!-- The room, lit by --stand and --strip. The masks are plain greys, so one drawing serves every look. -->
+  <defs>
+    <linearGradient id="g-wall" gradientUnits="userSpaceOnUse" x1="220" y1="86" x2="211" y2="2"><stop stop-color="#fff"/><stop offset=".35" stop-color="#ccc"/><stop offset="1" stop-color="#777"/></linearGradient>
+    <linearGradient id="g-ceiling" gradientUnits="userSpaceOnUse" x1="220" y1="28" x2="192" y2="-80"><stop stop-color="#d8d8d8"/><stop offset=".3" stop-color="#888"/><stop offset="1" stop-color="#1c1c1c"/></linearGradient>
+    <radialGradient id="g-stand" gradientUnits="userSpaceOnUse" cx="85" cy="150" r="125" gradientTransform="translate(85 150) scale(.8 1) translate(-85 -150)"><stop stop-color="#fff"/><stop offset=".25" stop-color="#c4c4c4"/><stop offset=".6" stop-color="#555"/><stop offset="1" stop-color="#111"/></radialGradient>
+    <linearGradient id="g-fx--stand" gradientUnits="userSpaceOnUse" x1="79" y1="105" x2="89" y2="180"><stop stop-color="#ff3b5c"/><stop offset=".34" stop-color="#ffc62b"/><stop offset=".67" stop-color="#2fd67a"/><stop offset="1" stop-color="#3f7bff"/></linearGradient>
+    <linearGradient id="g-fx--strip" gradientUnits="userSpaceOnUse" x1="70" y1="0" x2="320" y2="0"><stop stop-color="#ff3b5c"/><stop offset=".34" stop-color="#ffc62b"/><stop offset=".67" stop-color="#2fd67a"/><stop offset="1" stop-color="#3f7bff"/></linearGradient>
+    <mask id="m-wall" maskUnits="userSpaceOnUse" x="-20" y="-44" width="360" height="304"><rect x="-20" y="-44" width="360" height="304" fill="url(#g-wall)"/></mask>
+    <mask id="m-ceiling" maskUnits="userSpaceOnUse" x="-20" y="-44" width="360" height="304"><rect x="-20" y="-44" width="360" height="304" fill="url(#g-ceiling)"/></mask>
+    <mask id="m-stand" maskUnits="userSpaceOnUse" x="-20" y="-44" width="360" height="304"><rect x="-20" y="-44" width="360" height="304" fill="url(#g-stand)"/></mask>
+  </defs>
+  <symbol id="i-kaminari" viewBox="0 0 24 24"><path d="M8.9 15.1l4.2-2.6-1.2-1.8 5.1-2.8-1.1-1.7 5.3-3.4" stroke="#ffd426" stroke-width="2.6"/><path d="M8.9 15.1l4.2-2.6-1.2-1.8 5.1-2.8-1.1-1.7 5.3-3.4" stroke="#fffad6" stroke-width="1"/><path d="M7.7 16.3l-4.1 4.1" stroke="#9a9dac" stroke-width="2.8"/><path d="M6.9 13.9l3.2 3.2" stroke="#e4e6ee" stroke-width="1.5"/></symbol>
+  <symbol id="i-looks" viewBox="0 0 24 24"><circle cx="9" cy="9" r="5.5"/><circle cx="15" cy="15" r="5.5"/></symbol>
+  <symbol id="i-stand" viewBox="0 0 24 24"><path d="M12 3v15M8 21h8"/><path d="M7.5 6.5v8M16.5 6.5v8" opacity=".5"/></symbol>
+  <symbol id="i-strip" viewBox="0 0 24 24"><path d="M3 12h18"/><path d="M6 7.5h12M6 16.5h12" opacity=".5"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M6 8.5a5.5 5.5 0 0 1 0 7M10 6a9.5 9.5 0 0 1 0 12M14 3.5a13.5 13.5 0 0 1 0 17"/></symbol>
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.3 7a8 8 0 1 0 11.4 0"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></symbol>
+  <symbol id="i-tune" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+</svg>
+
+<div id="root">
+  <header class="top">
+    <div class="nav-glass" id="nav-shape"></div>
+    <svg id="nav-lines" aria-hidden="true"><path/><path/></svg>
+    <div class="notch" id="notch">
+      <button class="logo-button" data-go="0" aria-label="Home"><span class="logo pill-on" aria-hidden="true"><svg><use href="#i-kaminari"/></svg></span></button>
+      <nav class="views" aria-label="Views">
+        <button data-go="0">Looks</button><button data-go="1">Stand</button><button data-go="2">Strip</button>
+        <span class="beam" aria-hidden="true"></span>
+      </nav>
+      <span class="divider" aria-hidden="true"></span>
+      <button class="icon-button" id="link-mode" aria-pressed="false" aria-label="Get a sticker link"><svg><use href="#i-tag"/></svg></button>
+      <button class="icon-button" id="setup" aria-label="Map buttons and make looks" title="Map buttons and make looks" hidden><svg><use href="#i-tune"/></svg></button>
+      <button class="icon-button" id="theme" aria-label="Switch to light mode"><svg><use href="#i-sun"/></svg></button>
+    </div>
+  </header>
+
+  <main class="strip" id="views">
+    <section class="panel" aria-label="Looks"><div class="page" id="looks"></div></section>
+    <section class="panel" aria-label="Stand"><div class="page" id="Stand"></div></section>
+    <section class="panel" aria-label="Strip"><div class="page" id="Strip"></div></section>
+  </main>
+
+  <nav class="tabs" aria-label="Views">
+    <div class="glass">
+      <button data-go="0" aria-label="Looks"><svg><use href="#i-looks"/></svg><span>Looks</span></button>
+      <button data-go="1" aria-label="Stand"><svg><use href="#i-stand"/></svg><span>Stand</span></button>
+      <button data-go="2" aria-label="Strip"><svg><use href="#i-strip"/></svg><span>Strip</span></button>
+    </div>
+  </nav>
+</div>
+
+<div id="sky" aria-hidden="true"></div>
+<div id="toast" class="glass" role="status" aria-live="polite"></div>
+
+<dialog id="sheet" class="glass" aria-labelledby="sheet-title">
+  <div class="grip" aria-hidden="true"></div>
+  <div class="sheet-head"><h2 id="sheet-title"></h2>
+    <button class="icon-button" id="sheet-close" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+  <p id="sheet-how">In Shortcuts, make an NFC automation, add <b>Get Contents of URL</b> and paste this link.</p>
+  <input class="field" id="sheet-link" readonly aria-label="Sticker link">
+  <button class="btn-gen" id="sheet-copy">Copy link</button>
+</dialog>
+<script src="/app.js"></script>
+</body>
+</html>
