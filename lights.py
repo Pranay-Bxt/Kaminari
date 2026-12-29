@@ -77,3 +77,50 @@ def heard(data, spoken):
             return found[0]
     lower = {n.lower(): n for n in data["looks"]}
     return next((lower[n] for n in difflib.get_close_matches(spoken.lower().strip(), lower, 1, 0.7)), None)
+
+
+class Blaster(IRRemoteControlDevice):
+    """The library ignores failed sends; this raises them."""
+
+    def set_value(self, *args, **kwargs):
+        return self.checked(super().set_value(*args, **kwargs))
+
+    def set_multiple_values(self, *args, **kwargs):
+        return self.checked(super().set_multiple_values(*args, **kwargs))
+
+    @staticmethod
+    def checked(reply):
+        if isinstance(reply, dict) and reply.get("Err"):
+            raise OSError(f"The IR blaster did not answer: {reply['Error']}")
+        return reply
+
+
+def connect(saved):
+    blaster = Blaster(saved["id"], saved["ip"], saved["key"], version=saved["version"],
+                      control_type=saved["control_type"], connection_timeout=3)
+    blaster.set_socketRetryLimit(1)
+    blaster.set_socketPersistent(True)
+    return blaster
+
+
+def with_blaster(action):
+    """Runs action(blaster). If it cannot be reached, looks for its new address on the Wi-Fi once."""
+    with one_at_a_time:
+        data = load()
+        saved = data["blaster"]
+        if not saved:
+            raise OSError(f"The IR blaster is not set up yet. Open {NAME} on the laptop.")
+        try:
+            blaster = connect(saved)
+            blaster.checked(blaster.heartbeat())
+        except OSError:
+            found = tinytuya.find_device(saved["id"])
+            if not found["ip"]:
+                raise OSError("The IR blaster is not on this Wi-Fi. Is it plugged in?") from None
+            saved.update(ip=found["ip"], version=float(found["version"]))
+            save(data)
+            blaster = connect(saved)
+        try:
+            return action(blaster)
+        finally:
+            blaster.close()
