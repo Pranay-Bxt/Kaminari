@@ -346,3 +346,104 @@ class Phone(BaseHTTPRequestHandler):
 class Server(ThreadingHTTPServer):
     allow_reuse_address = False  # on Windows, True lets two copies share the port and split the requests
     daemon_threads = True
+
+
+def open_page():
+    """Opens the page in a window of its own, without a browser's bars."""
+    url = f"http://127.0.0.1:{PORT}/"
+    try:
+        os.startfile("msedge", arguments=f"--app={url}")
+    except OSError:
+        webbrowser.open(url)
+
+
+BG, CARD, TEXT, DIM = "#0e0e11", "#1c1c21", "#ededf0", "#a1a1aa"  # the page's colours
+
+
+class Window(tk.Tk):
+    def __init__(self):
+        super().__init__()
+        self.title(NAME)
+        self.iconbitmap(default=str(Path(__file__).with_name("kaminari.ico")))
+        self.configure(bg=BG, padx=24, pady=20)
+        self.minsize(460, 220)
+        self.status = tk.Label(self, bg=BG, fg=DIM, font=("Segoe UI", 10), wraplength=430, justify="left")
+        self.status.pack(side="bottom", fill="x", pady=(14, 0))
+        self.body = tk.Frame(self, bg=BG)
+        self.body.pack(fill="both", expand=True)
+        self.login, self.token, self.busy, self.done = LoginControl(), None, False, queue.Queue()
+        if Phone.show:  # the page is the app; this window only maps and sets up, so it stays hidden until asked for
+            self.protocol("WM_DELETE_WINDOW", self.withdraw)
+            if load()["blaster"]:
+                self.withdraw()
+        self.after(100, self.collect)
+        self.show_home() if load()["blaster"] else self.show_login()
+
+    def work(self, saying, job, then):
+        """Runs job off the window's thread, then then(result) back on it. One job at a time."""
+        if self.busy:
+            return
+        self.busy = True
+        self.status.config(text=saying)
+
+        def run():
+            try:
+                self.done.put((then, job()))
+            except Exception as e:
+                self.done.put((lambda text: self.status.config(text=text), str(e)))
+        threading.Thread(target=run, daemon=True).start()
+
+    def collect(self):
+        while not self.done.empty():
+            then, result = self.done.get()
+            self.busy = False
+            then(result)
+        if Phone.show and Phone.show.is_set():
+            Phone.show.clear()
+            if self.state() == "withdrawn" and not self.busy and load()["blaster"]:
+                self.show_home()  # looks may have changed since
+            self.deiconify()
+            self.attributes("-topmost", True)  # Windows does not let a background program come to the front by lift() alone
+            self.focus_force()
+            self.after(300, lambda: self.attributes("-topmost", False))
+        self.after(100, self.collect)
+
+    def say(self, text):
+        self.status.config(text=text)
+
+    def clear(self):
+        for child in self.body.winfo_children():
+            child.destroy()
+
+    def label(self, text, parent=None, color=TEXT):
+        tk.Label(parent or self.body, text=text, bg=BG, fg=color, font=("Segoe UI", 11), wraplength=430,
+                 justify="left").pack(anchor="w", pady=(8, 6))
+
+    def make_button(self, parent, text, command, bg=CARD):
+        b = tk.Button(parent, text=text, command=command, bg=bg, fg=TEXT, activebackground="#2b2b32", activeforeground=TEXT,
+                      relief="flat", font=("Segoe UI", 11), padx=12, pady=8, cursor="hand2",
+                      highlightthickness=2, highlightbackground=BG, highlightcolor="#4d90ff")
+        b.bind("<Return>", lambda _: b.invoke())
+        return b
+
+    def button(self, text, command, bg=CARD):
+        self.make_button(self.body, text, command, bg).pack(fill="x", pady=4)
+
+    def grid_of(self, names, command, remove=None):
+        frame = tk.Frame(self.body, bg=BG)
+        frame.pack(fill="x")
+        for i, name in enumerate(names):
+            cell = tk.Frame(frame, bg=BG)
+            cell.grid(row=i // 7, column=i % 7, sticky="ew", padx=2, pady=2)
+            self.make_button(cell, name, lambda n=name: command(n)).pack(side="left", fill="x", expand=True)
+            if remove:
+                self.make_button(cell, "x", lambda n=name: remove(n), BG).pack(side="left")
+        for column in range(7):
+            frame.columnconfigure(column, weight=1, uniform="names")
+
+    def entry(self, on_enter):
+        e = tk.Entry(self.body, font=("Segoe UI", 14), bg=CARD, fg=TEXT, insertbackground=TEXT, relief="flat")
+        e.pack(fill="x", ipady=8, pady=(0, 6))
+        e.bind("<Return>", lambda _: on_enter())
+        e.focus()
+        return e
