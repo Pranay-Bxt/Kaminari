@@ -212,6 +212,12 @@ def press(name):
     recent.append(name)
 
 
+def note(line):
+    """Keeps the last 200 presses that came from outside the laptop, to see why a sticker did nothing."""
+    old = PHONE_LOG.read_text(encoding="utf-8").splitlines() if PHONE_LOG.exists() else []
+    PHONE_LOG.write_text("\n".join([*old[-199:], f"{time.strftime('%d %b %H:%M:%S')} {line}"]) + "\n", encoding="utf-8")
+
+
 def learn(timeout=60, renew=15):
     def restart(blaster):
         blaster.study_end()
@@ -305,10 +311,8 @@ class Phone(BaseHTTPRequestHandler):
     show = None  # an Event while there is a window: set it to bring that window back
 
     def reply(self, status, text, kind="text/plain"):
-        if self.path.startswith("/press"):  # the last 200 presses, to see why a sticker did nothing
-            line = f"{time.strftime('%d %b %H:%M:%S')} {self.client_address[0]} {self.path} {status} {self.headers.get('User-Agent', '')[:60]}"
-            old = PHONE_LOG.read_text(encoding="utf-8").splitlines() if PHONE_LOG.exists() else []
-            PHONE_LOG.write_text("\n".join([*old[-199:], line]) + "\n", encoding="utf-8")
+        if self.path.startswith("/press"):
+            note(f"{self.client_address[0]} {self.path} {status} {self.headers.get('User-Agent', '')[:60]}")
         body = text if isinstance(text, bytes) else text.encode()
         self.send_response(status)
         self.send_header("Content-Type", f"{kind}; charset=utf-8")
