@@ -276,3 +276,73 @@ def account_devices(user_code, info):
     homes = manager.home_repository.query_homes()
     devices = [d for h in homes for d in manager.device_repository.query_devices_by_home(h.id) if d.local_key and not d.sub]
     return [d for d in devices if d.category in IR_CATEGORIES] or devices
+
+
+WEB = Path(__file__).with_name("web")
+ASSETS = {"/": ("index.html", "text/html"), "/kit.css": ("kit.css", "text/css"), "/app.css": ("app.css", "text/css"),
+          "/app.js": ("app.js", "text/javascript"), "/scanner.js": ("scanner.js", "text/javascript"), "/icon.png": ("icon.png", "image/png"),
+          "/app.webmanifest": ("app.webmanifest", "application/manifest+json")}
+
+
+def address():
+    """Where phones find this laptop: its own address on the blaster's Wi-Fi, not a VPN's."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect((load()["blaster"]["ip"], 9))  # sends nothing, only picks the network
+            return f"http://{s.getsockname()[0]}:{PORT}"
+    except (OSError, TypeError):
+        return f"http://{socket.gethostname()}.local:{PORT}"
+
+
+def state():
+    """What the phone page shows. Names only: never the blaster's key or the signals."""
+    data = load()
+    return {"looks": data["looks"], "buttons": list(data["buttons"]), "strip_on": data.get("strip_on"),
+            "recent": list(recent), "address": address()}
+
+
+class Phone(BaseHTTPRequestHandler):
+    show = None  # an Event while there is a window: set it to bring that window back
+
+    def reply(self, status, text, kind="text/plain"):
+        if self.path.startswith("/press"):  # the last 200 presses, to see why a sticker did nothing
+            line = f"{time.strftime('%d %b %H:%M:%S')} {self.client_address[0]} {self.path} {status} {self.headers.get('User-Agent', '')[:60]}"
+            old = PHONE_LOG.read_text(encoding="utf-8").splitlines() if PHONE_LOG.exists() else []
+            PHONE_LOG.write_text("\n".join([*old[-199:], line]) + "\n", encoding="utf-8")
+        body = text if isinstance(text, bytes) else text.encode()
+        self.send_response(status)
+        self.send_header("Content-Type", f"{kind}; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    # GET presses too: it is what Shortcuts does by default with a link.
+    def do_GET(self):
+        path = unquote(self.path.split("?")[0])
+        if path in ASSETS:
+            file, kind = ASSETS[path]
+            return self.reply(200, (WEB / file).read_bytes(), kind)
+        if path == "/state":
+            return self.reply(200, json.dumps(state()), "application/json")
+        if path == "/show" and self.show and self.client_address[0] == "127.0.0.1":
+            self.show.set()
+            return self.reply(200, "Shown.")
+        name = path.startswith("/press/") and heard(load(), path.removeprefix("/press/"))
+        if not name:
+            return self.reply(404, "There is no look or button with that name.")
+        try:
+            press(name)
+        except Exception as e:
+            return self.reply(502, str(e))
+        self.reply(200, f"Sent {name}.")
+
+    do_POST = do_GET
+
+    def log_message(self, *args):
+        pass  # pythonw has no console to log to
+
+
+class Server(ThreadingHTTPServer):
+    allow_reuse_address = False  # on Windows, True lets two copies share the port and split the requests
+    daemon_threads = True
