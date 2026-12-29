@@ -152,3 +152,18 @@ assert "Red" not in codes and len(set(codes.values())) == 24
 for code in (0x00FFA05F, 0x00FFD827, 0x00FF9A65):
     assert family.code_of(family.rebuild(lights.Blaster.nec_to_pulses(0x00F720DF), code)) == code
 print("family ok")
+
+cut, whole = ("tQiWAQMElgGWAQMEUQEDBFEBAwSWAQMElgEDBFEBAwRRAQMEUQHQ+w==",  # two real presses of the strip's power button
+              "/QD6A/oDxgH6A8YBagH6A2oB+gNqAfoDagH6A2oB+gNqAfoDagH6A/0A0Ps=")
+assert lights.clean(cut) is None, "a recording missing its start is not saved"
+assert lights.clean(whole) == lights.strip_signal("01100000000")
+assert len(lights.Blaster.base64_to_pulses(lights.clean(whole))) == 22, "one copy only, or the power button flickers"
+assert (lights.strip_code(0, 6), lights.strip_code(1, 6), lights.strip_code(1, 110)) == ("01100000000", "01100000100", "01110110100")
+for bits in ("01100000000", "01100000100", "11010110100", "00010110100"):  # the last two are real taps on green
+    assert lights.strip_bits(lights.Blaster.base64_to_pulses(lights.strip_signal(bits))) == bits
+nec = lights.Blaster.pulses_to_base64(lights.Blaster.nec_to_pulses(0x00F720DF))
+assert lights.clean(nec) == nec, "the stand's signals are kept as recorded"
+assert lights.clean("9wAFY3YAn5N2AND7") is None
+purple = ("CQmfAfADnwFUAfADVAHwA1QB8ANUAfADnwHwA/ADnwFUAfADnwHxy1QB8APwA58B8AOfAVQB8ANUAfADVAHwA1QB8ANUAfAD8AOfAVQB8ANUAWkC8AOfAVQB8ANUAfAD8AOfAfADnwHwA58B8APVAfADnwHwA58BVAHwA1QBpmdUAfAD8AOfAfAD1QFUAfADnwHwA1QB8AOfAfADnwHwA/AD1QFUAfADVAHQ+w==")  # a real tap on the colour wheel
+assert lights.strip_bits(lights.Blaster.base64_to_pulses(purple)) == "01100000100", "the check bits are dropped"
+print("strip ok")
