@@ -94,6 +94,30 @@ The laptop calls out to Sinric Pro, so no port is opened. Google sees one light.
 
 It works with Google Assistant speakers and with Gemini on Android, and away from home too. It was tested with a Mi Smart Speaker and a Samsung tablet. The laptop has to be awake with the app running.
 
+### Say a name instead of a number
+
+In the Google Home app, add an automation: **When I say to my assistant** `Spider mode`, and as its action your own command `set Kaminari to 3 percent`.
+
+If you have many looks, the script editor on [home.google.com](https://home.google.com/automations) is quicker (it asks you to join the Public Preview). Change the name, the phrase and the number:
+
+```yaml
+metadata:
+  name: Spider mode
+  description: Red stand and dark blue strip
+automations:
+  - starters:
+      - type: assistant.event.OkGoogle
+        eventData: query
+        is: "Spider mode"
+    actions:
+      - type: device.command.BrightnessAbsolute
+        devices:
+          - Kaminari - Living room
+        brightness: 3
+```
+
+The device is its name in Google Home, a dash, and its room, spelled exactly the same. Avoid song titles as phrases: "Ocean Eyes" plays the song.
+
 ## When something does not work
 
 | What happens | Try this |
