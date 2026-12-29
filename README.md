@@ -96,3 +96,24 @@ Copy it again after you add looks. The phone and the laptop each remember whethe
 
 - **The 24-button remote** sends standard NEC codes. `family.py` lists all 24.
 - **The colour-wheel remote** sends 11 bits, lowest first: an 8-bit value and a 3-bit kind. The kinds are buttons, the wheel (256 spots, clockwise from the top), the white slider and the brightness slider. So any colour on the wheel can be built without mapping it: `strip_signal(strip_code(1, spot))` in `lights.py`.
+
+## Keep it private
+
+- `data.json` holds your blaster's key. So does the copy of `kaminari.py` on your phone. Git ignores both; do not share them.
+- There is no password. Anyone on your Wi-Fi can press the buttons, so **never open a port on your router** for this. To use it away from home, use a private network such as Tailscale.
+
+## Files
+
+| File | What it does |
+|---|---|
+| `lights.py` | The app: the blaster, mapping, looks and the links |
+| `web/` | The page you see on the laptop and the phone |
+| `family.py`, `presets.py` | Ready-made buttons and looks |
+| `phone.py`, `copy_to_phone.py` | The iPhone version without a laptop |
+| `listen.py`, `test_lights.py` | Finding problems, and the tests |
+
+## Credits
+
+- [TinyTuya](https://github.com/jasonacox/tinytuya) talks to the blaster.
+- The background is [Scanner by React Bits](https://reactbits.dev/c/backgrounds/scanner), under its own licence in `web/scanner.LICENSE.md`.
+- Not connected to Philips, HomeMate or Tuya.
