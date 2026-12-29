@@ -83,3 +83,86 @@ def gcm(key, iv, data, header=b"", decrypt=False):
             v = v >> 1 ^ (0xE1 << 120 if v & 1 else 0)
     first = int.from_bytes(aes_block(keys, iv + b"\0\0\0\1"), "big")
     return out, (tag ^ first).to_bytes(16, "big")
+
+
+# ---------- The blaster (Tuya's local protocol 3.5) ----------
+
+START, REPLY, FINISH, HEARTBEAT, CONTROL = 3, 4, 5, 9, 13
+
+
+class Blaster:
+    def __init__(self, ip, key, timeout=5):
+        self.key, self.number = key, 0
+        self.socket = socket.create_connection((ip, 6668), timeout)
+        try:
+            mine = os.urandom(16)
+            self.send(START, mine)
+            answer = self.read(REPLY)[-48:]
+            theirs = answer[:16]
+            if not hmac.compare_digest(answer[16:], hmac.new(key, mine, hashlib.sha256).digest()):
+                raise OSError("That device is not your IR blaster.")
+            self.send(FINISH, hmac.new(key, theirs, hashlib.sha256).digest())
+            self.key = gcm(key, mine[:12], bytes(a ^ b for a, b in zip(mine, theirs)))[0]
+        except BaseException:
+            self.close()
+            raise
+
+    def pack(self, command, payload):
+        self.number += 1
+        iv = os.urandom(12)
+        header = struct.pack(">HIII", 0, self.number, command, len(payload) + 28)
+        body, tag = gcm(self.key, iv, payload, header)
+        return b"\0\0\x66\x99" + header + iv + body + tag + b"\0\0\x99\x66"
+
+    def send(self, command, payload):
+        self.socket.sendall(self.pack(command, payload))
+
+    def exactly(self, size):
+        data = b""
+        while len(data) < size:
+            more = self.socket.recv(size - len(data))
+            if not more:
+                raise OSError("The IR blaster closed the connection.")
+            data += more
+        return data
+
+    def read(self, wanted):
+        while True:
+            start = self.exactly(18)
+            _, command, size = struct.unpack(">III", start[6:])
+            if start[:4] != b"\0\0\x66\x99" or not 28 <= size < 5000:
+                raise OSError("The IR blaster sent something unexpected.")
+            body = self.exactly(size + 4)[:-4]
+            plain, tag = gcm(self.key, body[:12], body[12:-16], start[4:], decrypt=True)
+            if not hmac.compare_digest(tag, body[-16:]):
+                raise OSError("The IR blaster did not accept its key. Copy Kaminari from the laptop again.")
+            if command == wanted:
+                return plain
+
+    def control(self, command):
+        value = json.dumps(command, separators=(",", ":"))
+        message = {"protocol": 5, "t": int(time.time()), "data": {"dps": {"201": value}}}
+        self.send(CONTROL, b"3.5" + bytes(12) + json.dumps(message, separators=(",", ":")).encode())
+
+    def press(self, signal):
+        self.control({"control": "send_ir", "type": 0, "head": "", "key1": "1" + signal})
+
+    def close(self):
+        self.socket.close()
+
+
+def find_blaster(key):
+    """The router may have given the blaster another address: try every one on this Wi-Fi."""
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        s.connect(("192.0.2.1", 9))  # sends nothing, only shows our own address
+        network = s.getsockname()[0].rsplit(".", 1)[0]
+
+    def try_one(n):
+        try:
+            Blaster(f"{network}.{n}", key, 1.5).close()
+            return f"{network}.{n}"
+        except OSError:
+            return None
+
+    with ThreadPoolExecutor(64) as pool:
+        return next(filter(None, pool.map(try_one, range(1, 255))), None)
