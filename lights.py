@@ -124,3 +124,60 @@ def with_blaster(action):
             return action(blaster)
         finally:
             blaster.close()
+
+
+def is_signal(code):
+    """A real remote button is dozens of pulses. A missed one comes back as a few empty bytes."""
+    try:
+        return isinstance(code, str) and len(Blaster.base64_to_pulses(code)) >= 20
+    except (ValueError, struct.error):
+        return False
+
+
+# The strip's remote sends 11 bits of about 1.4 ms each: 0 = short pulse, long gap; 1 = long pulse, short gap.
+# Lowest bit first, they are an 8-bit value and a 3-bit kind: kind 0 is a button (6 = power), kind 1 is the spot
+# on the colour wheel, clockwise from the top (6 = purple, 107 = green), kind 2 the white slider (15 = cool, 120 = warm)
+# and kind 3 the brightness slider (5 = dim, 117 = bright). Sometimes 11 check bits follow.
+SHORT, LONG, WORD, PAUSE = 380, 1020, 11, 26500
+
+
+def strip_code(kind, value):
+    return format(kind << 8 | value, "011b")[::-1]
+
+
+def strip_bits(pulses):
+    """The 11 bits of a strip button, or None if it is another remote's or part of it is missing."""
+    frame = []
+    for mark, gap in zip(pulses[::2], pulses[1::2]):
+        frame.append((mark, gap))
+        if gap < 1500:
+            continue
+        bits = ""
+        for i, (m, g) in enumerate(frame, 1):
+            if i % WORD == 0:
+                bits += "1" if m > 700 else "0"  # the gap after 11 bits is not part of the last one
+            elif m < 1300 and 250 < g < 1300 and (i == 1 or 1150 < m + g < 1700):
+                bits += "0" if g > 700 else "1"  # by gap, because the very first pulse is often cut short
+            else:
+                break
+        if len(bits) == len(frame) and len(bits) in (WORD, 2 * WORD):
+            return bits[:WORD]
+        frame = []
+    return None
+
+
+def strip_signal(bits):
+    """Sent once: the strip acts on every copy, so repeats switch it on and off again."""
+    pulses = [n for bit in bits for n in ((LONG, SHORT) if bit == "1" else (SHORT, LONG))]
+    return Blaster.pulses_to_base64(pulses[:-1] + [PAUSE])
+
+
+def clean(code):
+    """A recording ready to send, or None if it is unusable. Strip signals are rebuilt, as recordings of them are ragged."""
+    if not is_signal(code):
+        return None
+    pulses = Blaster.base64_to_pulses(code)
+    bits = strip_bits(pulses)
+    if bits:
+        return strip_signal(bits)
+    return code if pulses[0] > 3000 else None  # other remotes open with a long pulse; without one it is a cut strip signal
