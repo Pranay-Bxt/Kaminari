@@ -141,3 +141,14 @@ with patch.object(lights, "connect", FakeBlaster), \
     except OSError:
         pass
 print("ok")
+
+import family
+
+data = {"buttons": {"Red": lights.Blaster.pulses_to_base64(lights.Blaster.nec_to_pulses(0x00F720DF))}}
+family.add(data, "Red", "Stand")
+codes = {n: family.code_of(lights.Blaster.base64_to_pulses(c)) for n, c in data["buttons"].items()}
+assert codes["Stand red"] == 0x00F720DF and codes["Stand off"] == 0x00F740BF and codes["Stand pink"] == 0x00F7F00F
+assert "Red" not in codes and len(set(codes.values())) == 24
+for code in (0x00FFA05F, 0x00FFD827, 0x00FF9A65):
+    assert family.code_of(family.rebuild(lights.Blaster.nec_to_pulses(0x00F720DF), code)) == code
+print("family ok")
