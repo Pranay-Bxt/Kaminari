@@ -1,0 +1,3 @@
+tinytuya==1.22.0
+tuya-device-sharing-sdk==0.2.15
+segno==1.6.6
