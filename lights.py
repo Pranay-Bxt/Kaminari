@@ -601,3 +601,49 @@ class Window(tk.Tk):
         self.button("Undo last", undo, BG)
         self.button("Back", self.show_home, BG)
         self.say("")
+
+
+def command(text):
+    data = load()
+    names = [*data["looks"], *data["buttons"]]
+    listed = ", ".join(names) or "none"
+    if text == "list":
+        print(listed)
+        return None
+    found = find(names, text)
+    if len(found) != 1:
+        return f"{'Several names match' if found else 'Nothing matches'} '{text}'. Names: {listed}"
+    press(found[0])
+    print(f"Sent {found[0]}.")
+    return None
+
+
+def main(args):
+    if args and args != ["serve"]:
+        return command(" ".join(args))
+    try:
+        server = Server(("0.0.0.0", PORT), Phone)
+    except OSError:
+        if args:
+            return f"Port {PORT} is in use. {NAME} is probably already running."
+        server = None
+        try:  # the app is already running: only open its page
+            urlopen(f"http://127.0.0.1:{PORT}/state", timeout=5).close()
+            return open_page()
+        except OSError:
+            pass  # something else uses the port
+    if args:
+        server.serve_forever()
+    if server:
+        Phone.show = threading.Event()
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        if load()["blaster"]:
+            open_page()
+    Window().mainloop()
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except Exception as e:
+        sys.exit(f"Failed: {e}")
