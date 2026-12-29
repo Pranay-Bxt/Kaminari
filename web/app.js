@@ -143,3 +143,69 @@ function lampView(lamp) {
   if (swap) parts.push(make("p", "swap", {}, "On and off the wrong way round?", sender(swap, "btn-quiet", "Swap them")));
   page.replaceChildren(...parts);
 }
+
+function looksView() {
+  const scene = make("section", "scene glass-card", {},
+    ...LAMPS.map((lamp) => make("span", `light ${lamp}`)),
+    make("div", "scene-words", {}, ...LAMPS.map((lamp) => {
+      const block = make("div", "", {}, make("span", "scene-name", { textContent: lamp }), make("span", "word"));
+      block.dataset.lamp = lamp;
+      return block;
+    })));
+  const looks = Object.keys(data.looks).filter((n) => !isLevel(n) && !OLD_NAMES.includes(n)).map((name) => {
+    const after = replay([name]), used = LAMPS.filter((l) => after[l]);
+    const card = sender(name, "look glass-card", make("span", "dots", {}, ...used.map((l) => {
+      const dot = make("span", "dot");
+      const glow = glowOf(after[l]);
+      if (glow) dot.style.setProperty("--glow", glow); else dot.classList.add("out");
+      dot.classList.toggle("fx", isEffect(after[l]));
+      return dot;
+    })), make("span", "look-name", { textContent: name }), room(after));
+    card.setAttribute("aria-label", `${name}: ${used.map((l) => `${l} ${wordOf(after[l]).toLowerCase()}`).join(", ")}`);
+    const glow = used.map((l) => glowOf(after[l])).filter(Boolean).pop();
+    if (glow) card.style.setProperty("--glow", glow);
+    return card;
+  });
+  const others = data.buttons.filter((n) => !split(n)[0]);
+  const right = make("div", "looks-side", {}, make("h1", "", { textContent: "Looks" }),
+    looks.length ? make("div", "looks", {}, ...looks) : make("p", "empty", { textContent: data.buttons.length
+      ? "No looks yet. On the laptop, open the mapping window and click Combine buttons into one look." : "Nothing mapped yet. Map your remote on the laptop first." }));
+  if (others.length) right.append(tile("Other buttons", make("div", "pills", {}, ...others.map((n) => sender(n, "btn-glass", n)))));
+  if (names().length) right.append(make("p", "hint", { textContent: "For an NFC sticker, press and hold any button to get its link." }));
+  $("#looks").replaceChildren(scene, right);
+}
+
+/** Shows the last thing sent on the lamps, and marks it on the buttons. */
+function show() {
+  for (const lamp of LAMPS) {
+    const l = lamps[lamp] ?? {}, glow = glowOf(l);
+    for (const el of $$(`.light.${lamp}`)) { el.classList.toggle("out", !glow); el.classList.toggle("fx", isEffect(l)); if (glow) el.style.setProperty("--c", glow); }
+    for (const el of $$(`[data-lamp="${lamp}"]`)) {
+      $(".word", el).textContent = wordOf(l);
+      if (el.matches(".glass-card")) glow ? el.style.setProperty("--glow", glow) : el.style.removeProperty("--glow");
+    }
+    for (const b of $$(`#${lamp} [data-name]`)) {
+      const what = split(b.dataset.name)[1];
+      const on = what === (l.on ? "on" : l.on === false ? "off" : "") || (what === l.light && !l.effect) || what === l.brightness || what === l.speed;
+      b.classList.toggle("now", on);
+      if (b.matches(".step")) b.classList.toggle("pill-on", on);
+    }
+  }
+}
+
+let drawn = "";
+async function refresh() {
+  try {
+    data = await (await fetch("/state")).json();
+  } catch {
+    if (!drawn) $("#looks").replaceChildren(make("p", "empty", { textContent: noAnswer() }),
+      make("button", "btn-gen", { textContent: "Try again", onclick: refresh }));
+    return;
+  }
+  $("#setup").hidden = !local || !!data.phone;
+  const now = JSON.stringify([data.looks, data.buttons]);
+  if (now !== drawn) { drawn = now; looksView(); LAMPS.forEach(lampView); }
+  lamps = replay(data.recent);
+  if (typeof data.strip_on === "boolean") (lamps.Strip ??= {}).on = data.strip_on;
+  show();
+}
