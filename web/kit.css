@@ -218,3 +218,269 @@
     background: hsl(var(--hue) 100% 60% / 0.3);
   }
 }
+
+@layer components {
+  /* Numbers: fixed-width digits so columns line up. Big numbers: tight tracking. */
+  .num {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
+  }
+  .display {
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.08;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- Buttons ----------
+     .btn-gen   the main button: dark pill, stacked inset highlights, a recessed ring,
+                light rising from the bottom edge on hover and press.
+     .pill-on   the selected tab / chip / segment: the same lit pill, plus a thin
+                blue gradient ring lit from the top-left (cuicui's selected border).
+     .btn-glass secondary: a glass pill with a hairline edge.
+     .btn-quiet text only, with a soft hover. */
+  .btn-gen,
+  .pill-on {
+    position: relative;
+    background-color: #101010;
+    color: #ffffff;
+    border: 1px solid rgb(255 255 255 / 0.133);
+    box-shadow:
+      inset 0 1px 1px rgb(255 255 255 / 0.2),
+      inset 0 2px 2px rgb(255 255 255 / 0.15),
+      inset 0 4px 4px rgb(255 255 255 / 0.1),
+      inset 0 8px 8px rgb(255 255 255 / 0.05),
+      inset 0 16px 16px rgb(255 255 255 / 0.05),
+      0 -1px 1px rgb(0 0 0 / 0.02),
+      0 -2px 2px rgb(0 0 0 / 0.03),
+      0 -4px 4px rgb(0 0 0 / 0.05),
+      0 -8px 8px rgb(0 0 0 / 0.06),
+      0 -16px 16px rgb(0 0 0 / 0.08);
+    transition:
+      box-shadow 0.4s,
+      border-color 0.4s,
+      background-color 0.4s;
+  }
+  .pill-on::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    padding: 1.5px;
+    border-radius: inherit;
+    background: linear-gradient(
+      135deg,
+      hsl(calc(var(--hue) - 19) 93% 60%),
+      var(--accent-glow) 45%,
+      transparent 85%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  .btn-gen {
+    --r: 9999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 48px;
+    padding: 0 1.4rem;
+    border-radius: var(--r);
+    font-weight: 600;
+    user-select: none;
+  }
+  .btn-gen::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: calc(var(--r) + 4px);
+    pointer-events: none;
+    z-index: -1;
+    background-image: linear-gradient(0deg, var(--ring-bottom), var(--ring-top));
+    box-shadow:
+      1px 1px 1px rgb(255 255 255 / 0.133),
+      2px 2px 2px rgb(255 255 255 / 0.067),
+      -1px -1px 1px rgb(0 0 0 / 0.133),
+      -2px -2px 2px rgb(0 0 0 / 0.067);
+    transition: box-shadow 0.4s;
+  }
+  .btn-gen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background-image: linear-gradient(0deg, #fff, hsl(var(--hue) 100% 72%), hsl(var(--hue) 100% 72% / 0.5), 8%, transparent);
+    opacity: 0;
+    -webkit-mask-image: linear-gradient(0deg, #fff, transparent);
+    mask-image: linear-gradient(0deg, #fff, transparent);
+    transition: opacity 0.4s;
+  }
+  @media (hover: hover) {
+    .btn-gen:hover {
+      border-color: hsl(var(--hue) 100% 82% / 0.4);
+    }
+    .btn-gen:hover::before {
+      box-shadow:
+        0 -8px 8px -6px rgb(255 255 255 / 0.667) inset,
+        0 -16px 16px -8px hsl(var(--hue) 100% 72% / 0.3) inset,
+        1px 1px 1px rgb(255 255 255 / 0.133),
+        2px 2px 2px rgb(255 255 255 / 0.067),
+        -1px -1px 1px rgb(0 0 0 / 0.133),
+        -2px -2px 2px rgb(0 0 0 / 0.067);
+    }
+    .btn-gen:hover::after {
+      opacity: 1;
+    }
+  }
+  .btn-gen:active {
+    border-color: hsl(var(--hue) 100% 82% / 0.7);
+    background-color: hsl(var(--hue) 50% 20% / 0.5);
+    transform: scale(0.97);
+  }
+  .btn-gen:active::after {
+    opacity: 1;
+    filter: brightness(200%);
+  }
+  .btn-gen:disabled {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+
+  .btn-glass {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding: 0 1.1rem;
+    border-radius: 9999px;
+    border: 1px solid var(--glass-border);
+    background-color: var(--glass);
+    color: var(--ink);
+    font-weight: 500;
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    transition: background-color 150ms;
+  }
+  .btn-quiet {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 44px;
+    padding: 0 0.85rem;
+    border-radius: 9999px;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 500;
+    transition: background-color 150ms, color 150ms;
+  }
+  @media (hover: hover) {
+    .btn-glass:hover {
+      background-color: var(--glass-hover);
+    }
+    .btn-quiet:hover {
+      background-color: var(--track);
+      color: var(--ink);
+    }
+  }
+
+  /* The signature halo (one per app, on the main action only): a slow blue conic light behind a .btn-gen. */
+  .halo {
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .halo > .halo-light {
+    position: absolute;
+    inset: -40%;
+    z-index: -1;
+    background: conic-gradient(from 0deg, transparent, var(--accent-glow), hsl(calc(var(--hue) - 19) 93% 60%), transparent 45%);
+    opacity: 0.35;
+    animation: spin 6s linear infinite;
+    pointer-events: none;
+  }
+
+  /* ---------- Swipeable views ---------- */
+  .strip {
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .strip::-webkit-scrollbar {
+    display: none;
+  }
+  .panel {
+    position: relative;
+    flex: 0 0 100%;
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    overscroll-behavior-y: contain;
+  }
+  .hscroll {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    scroll-padding-inline: 20px;
+  }
+  .hscroll::-webkit-scrollbar {
+    display: none;
+  }
+  .hscroll > * {
+    scroll-snap-align: start;
+  }
+  .lazy-group {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 320px;
+  }
+}
+
+@keyframes drift-a {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  50% { transform: translate3d(6%, 4%, 0) rotate(8deg) scale(1.08); }
+  100% { transform: translate3d(-4%, 7%, 0) rotate(-6deg) scale(1.02); }
+}
+@keyframes drift-b {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1.05); }
+  50% { transform: translate3d(-7%, -3%, 0) rotate(-10deg) scale(1); }
+  100% { transform: translate3d(5%, -6%, 0) rotate(5deg) scale(1.1); }
+}
+@keyframes spin {
+  to { transform: rotate(1turn); }
+}
+/* Reduce motion: nothing moves (the sky and rings stand still); fades and colour still work. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Devices that can't blur get a solid panel instead of a see-through one. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .tile,
+  .glass-card {
+    background-color: var(--paper);
+  }
+  .nav-glass {
+    background-color: var(--glass-strong);
+  }
+}
