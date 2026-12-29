@@ -181,3 +181,32 @@ def clean(code):
     if bits:
         return strip_signal(bits)
     return code if pulses[0] > 3000 else None  # other remotes open with a long pulse; without one it is a cut strip signal
+
+
+# The strip has one power signal that flips it, so the app remembers how it left the strip and only sends when needed.
+# shortcut: goes wrong if the strip is switched by its own remote or misses a signal; "Strip fix on-off" flips it back.
+SWITCHES = {"Strip on": True, "Strip off": False}
+
+
+def press(name):
+    data = load()
+    steps = data["looks"].get(name) or [name]
+    codes = [data["buttons"][step] for step in steps]
+    for step, code in zip(steps, codes):
+        if not is_signal(code):
+            raise OSError(f"{step} was not recorded properly. Map it again.")
+
+    def send(blaster):
+        for step, code in zip(steps, codes):
+            wanted = SWITCHES.get(step)
+            if wanted is not None:
+                now = load()
+                if now.get("strip_on") == wanted:
+                    continue
+            blaster.send_button(code)
+            if wanted is not None:
+                save({**now, "strip_on": wanted})
+            time.sleep(GAP)
+
+    with_blaster(send)
+    recent.append(name)
