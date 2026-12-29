@@ -213,3 +213,88 @@ def press(name):
             blaster.close()
         now["recent"] = [*now["recent"], name][-100:]
         save(now)
+
+
+# ---------- The page, for this phone only ----------
+
+class Page(BaseHTTPRequestHandler):
+    def reply(self, status, body, kind="text/plain"):
+        body = body if isinstance(body, bytes) else body.encode()
+        self.send_response(status)
+        self.send_header("Content-Type", f"{kind}; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        path = unquote(self.path.split("?")[0])
+        if path in BUNDLE["page"]:
+            kind, body = BUNDLE["page"][path]
+            return self.reply(200, b64decode(body), kind)
+        if path == "/state":
+            now = load()
+            return self.reply(200, json.dumps({"looks": BUNDLE["looks"], "buttons": list(BUNDLE["buttons"]), "phone": True,
+                                               "strip_on": now["strip_on"], "recent": now["recent"]}), "application/json")
+        return self.reply(404, "Not found.")
+
+    def do_POST(self):  # only the page itself presses; other web pages cannot, see below
+        name = unquote(self.path).removeprefix("/press/")
+        if self.headers.get("Origin", "") not in ("", f"http://{self.headers.get('Host')}"):
+            return self.reply(403, "Only Kaminari itself can do that.")
+        if name not in BUNDLE["looks"] and name not in BUNDLE["buttons"]:
+            return self.reply(404, "There is no look or button with that name.")
+        try:
+            press(name)
+        except Exception as e:
+            return self.reply(502, str(e))
+        self.reply(200, f"Sent {name}.")
+
+    def log_message(self, *args):
+        pass
+
+
+class Server(socketserver.ThreadingTCPServer):
+    allow_reuse_address = daemon_threads = True
+
+
+def answers():
+    try:
+        socket.create_connection(("127.0.0.1", PORT), 1).close()
+        return True
+    except OSError:
+        return False
+
+
+def serve(opened=lambda: None):
+    """iOS closes the connection while the app sleeps in the background, so start again whenever it stops answering."""
+    while True:
+        server = Server(("127.0.0.1", PORT), Page)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        opened()
+        opened = lambda: None
+        while answers():
+            time.sleep(1)
+        try:
+            server.server_close()
+        except OSError:
+            pass
+
+
+def main():
+    name = " ".join(sys.argv[1:])
+    if not name:
+        address = f"http://127.0.0.1:{PORT}/"
+        print(f"Kaminari is running at {address}")
+        return serve(lambda: os.system(f"internalbrowser {address}") if sys.platform == "ios" else None)
+    if name not in BUNDLE["looks"] and name not in BUNDLE["buttons"]:
+        sys.exit(f"There is no look or button called {name}.")
+    try:
+        press(name)
+    except OSError as e:
+        sys.exit(str(e))
+    print(f"Sent {name}.")
+
+
+if __name__ == "__main__":
+    main()

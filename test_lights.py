@@ -180,3 +180,35 @@ assert {step for steps in data["looks"].values() for step in steps} <= set(data[
 assert data["looks"]["Stand brightness 2"] == ["Stand dimmer"] * 5 + ["Stand brighter"]
 assert data["looks"]["Stand brightness 5"] == ["Stand brighter"] * 5 + ["Stand dimmer"]
 print("presets ok")
+
+
+def test_phone():
+    """phone.py has its own encryption and its own copy of the message format: check both against the real libraries."""
+    import os
+    import phone
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    from tinytuya.core import message_helper
+    for size in (0, 1, 15, 16, 17, 48, 300):
+        key, iv, header, text = os.urandom(16), os.urandom(12), os.urandom(14), os.urandom(size)
+        whole = AESGCM(key).encrypt(iv, text, header)
+        assert phone.gcm(key, iv, text, header) == (whole[:-16], whole[-16:])
+        assert phone.gcm(key, iv, whole[:-16], header, decrypt=True) == (text, whole[-16:])
+
+    sent = []
+    pretend = object.__new__(phone.Blaster)
+    pretend.key, pretend.number, pretend.close = b"0123456789abcdef", 0, lambda: None
+    pretend.send = lambda command, payload: sent.append(message_helper.unpack_message(pretend.pack(command, payload), hmac_key=pretend.key, no_retcode=True))
+    phone.connect, phone.GAP, phone.SAVED = lambda now: pretend, 0, Path(tempfile.mkdtemp()) / "state.json"
+    phone.BUNDLE.update(blaster={"ip": "", "key": ""}, strip_on=False, page={},
+                        buttons={"Strip on": "aaaa", "Strip off": "cccc", "Stand red": "bbbb"}, looks={"Look": ["Strip on", "Stand red"]})
+    phone.press("Look")
+    phone.press("Look")  # the strip is on already, and its one power signal would turn it off
+    phone.press("Strip off")
+    assert all(m.crc_good and m.cmd == 13 and m.payload.startswith(b"3.5" + bytes(12)) for m in sent)
+    values = [json.loads(json.loads(m.payload[15:])["data"]["dps"]["201"]) for m in sent]
+    assert values == [{"control": "send_ir", "type": 0, "head": "", "key1": "1" + s} for s in ("aaaa", "bbbb", "bbbb", "cccc")]
+    assert phone.load()["recent"] == ["Look", "Look", "Strip off"] and phone.load()["strip_on"] is False
+    print("phone ok")
+
+
+test_phone()
