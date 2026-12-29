@@ -506,3 +506,48 @@ class Window(tk.Tk):
 
     def use(self, device):
         self.work(f"Connecting to {device.name}...", lambda: add_blaster(device), lambda _: self.show_home())
+
+    # Everyday use
+
+    def show_home(self):
+        self.clear()
+        data = load()
+        for title, names in (("Looks", data["looks"]), ("Buttons", data["buttons"])):
+            if names:
+                self.label(title, color=DIM)
+                self.grid_of(names, self.press, self.remove)
+        if not data["buttons"]:
+            self.label("Your blaster is connected. Now map your remote: click below and copy one button at a time.")
+        self.button("Map a button from my remote", self.show_learn)
+        if data["buttons"]:
+            self.button("Combine buttons into one look", self.show_look)
+        row = tk.Frame(self.body, bg=BG)
+        row.pack(fill="x", pady=4)
+        self.make_button(row, "Set up the blaster again", self.show_login, BG).pack(side="left", fill="x", expand=True)
+        if Phone.show:
+            self.make_button(row, "Quit (stops the iPhone app and stickers)", self.destroy, BG).pack(side="left", fill="x", expand=True)
+        self.say(f"On the iPhone: {address()}")
+
+    def press(self, name):
+        self.work(f"Sending {name}...", lambda: press(name), lambda _: self.say(f"Sent {name}."))
+
+    def remove(self, name):
+        data = load()
+        used = [look for look, steps in data["looks"].items() if name in steps and name not in data["looks"]]
+        if used:
+            return self.say(f"{name} is used in {', '.join(used)}. Remove that look first.")
+        if messagebox.askyesno(NAME, f"Remove {name}?"):
+            (data["looks"] if name in data["looks"] else data["buttons"]).pop(name)
+            save(data)
+            self.show_home()
+
+    def named(self, name, own, other):
+        """The typed name, or None with a message when it cannot be used."""
+        data = load()
+        if not name:
+            return self.say("Type a name first.")
+        if name in data[other]:
+            return self.say(f"{name} is already the name of a {'look' if other == 'looks' else 'button'}.")
+        if name in data[own] and not messagebox.askyesno(NAME, f"Replace {name}?"):
+            return None
+        return name
