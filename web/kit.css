@@ -1,0 +1,220 @@
+/*
+  The design kit's stylesheet: near-black glass lit from above, under a fine paper grain.
+    - one accent hue (--hue), used as light, never as paint;
+    - item colours (--glow) only as a glow;
+    - a blue light that follows the pointer along a card's edge.
+  To rebrand, change --hue in both themes.
+*/
+
+:root {
+  /* Light theme: cool grey paper, white glass, the same dark buttons */
+  --hue: 218;
+  /* Apple's San Francisco where the device has it; Inter if the project ships it; else the OS font. Never ship SF files. */
+  --font-stack: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter Variable', 'Segoe UI', system-ui, sans-serif;
+  --paper: #ececee;
+  --ink: #18181b;
+  --muted: #5d5d66;
+  --faint: #8e8e98;
+  --line: rgb(24 24 27 / 0.08);
+  --track: rgb(24 24 27 / 0.07);
+  --glass: rgb(250 250 251 / 0.72);
+  --glass-hover: rgb(245 246 248 / 0.92);
+  --glass-border: rgb(24 24 27 / 0.1);
+  --glass-strong: rgb(250 250 251 / 0.82);
+  --nav-glass: rgb(255 255 255 / 0.42);
+  --row: rgb(250 250 251 / 0.94);
+  --field: rgb(24 24 27 / 0.045);
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 12px 30px -18px rgb(24 24 27 / 0.28);
+  --accent: hsl(var(--hue) 76% 50%);
+  --accent-glow: hsl(var(--hue) 100% 65%);
+  --signal: hsl(var(--hue) 90% 55%);
+  --signal-text: hsl(var(--hue) 90% 40%);
+  --danger: hsl(4 70% 48%);
+  --unassigned: #a4a4ac;
+  --scrim: rgb(16 16 16 / 0.22);
+  --notch: var(--paper);
+  --ring-top: rgb(16 16 16 / 0.06);
+  --ring-bottom: rgb(16 16 16 / 0.16);
+  /* Status: soft outlines only (on target / part way / missed) */
+  --tone-good: #5fbf89;
+  --tone-part: #e8a15e;
+  --tone-bad: #e07b7b;
+  /* Chart series in fixed order; validated for colour-blind separation on this paper */
+  --series-1: #2f6fe0;
+  --series-2: #b83f7f;
+  --series-3: #946f0c;
+  /* Background: drift strength, grain direction, hover tint */
+  --drift-a: 0.13;
+  --drift-b: 0.1;
+  --drift-c: 0.08;
+  --noise-filter: invert(1);
+  --spot-tint: 7%;
+  --glow-strength: 26%;
+  --tap-reveal-base: #fafafb;
+  --tap-reveal-1: #f2f2f4;
+  --tap-reveal-2: #ececef;
+  --tap-reveal-3: #e4e4e7;
+  --tap-reveal-twinkle: #d4d4d8;
+  --tap-reveal-flash: #18181b;
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  /* Dark theme (the designed look): grainy near-black, lit glass, blue light */
+  --paper: #0e0e11;
+  --ink: #ededf0;
+  --muted: #a1a1aa;
+  --faint: #71717a;
+  --line: rgb(255 255 255 / 0.07);
+  --track: rgb(255 255 255 / 0.08);
+  --glass: rgb(22 22 26 / 0.74);
+  --glass-hover: rgb(30 30 34 / 0.86);
+  --glass-border: rgb(255 255 255 / 0.133);
+  --glass-strong: rgb(22 22 26 / 0.82);
+  --nav-glass: rgb(20 20 24 / 0.34);
+  --row: rgb(25 25 29 / 0.94);
+  --field: rgb(255 255 255 / 0.06);
+  /* Stacked highlights: depth from light above, not big drop shadows */
+  --shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.2),
+    inset 0 2px 2px rgb(255 255 255 / 0.1),
+    inset 0 4px 4px rgb(255 255 255 / 0.05),
+    inset 0 8px 8px rgb(255 255 255 / 0.03),
+    0 16px 40px -22px rgb(0 0 0 / 0.9);
+  --accent: hsl(var(--hue) 100% 65%);
+  --accent-glow: hsl(var(--hue) 100% 65%);
+  --signal: hsl(var(--hue) 100% 72%);
+  --signal-text: hsl(var(--hue) 100% 76%);
+  --danger: hsl(4 80% 62%);
+  --unassigned: #71717a;
+  --scrim: rgb(0 0 0 / 0.62);
+  --ring-top: rgb(0 0 0 / 0.667);
+  --ring-bottom: rgb(0 0 0 / 0.267);
+  --tone-good: #7fd6a4;
+  --tone-part: #f2b277;
+  --tone-bad: #ef8f8f;
+  --series-1: #4a8cff;
+  --series-2: #d0609f;
+  --series-3: #b8911c;
+  --drift-a: 0.16;
+  --drift-b: 0.11;
+  --drift-c: 0.08;
+  --noise-filter: none;
+  --spot-tint: 11%;
+  --glow-strength: 34%;
+  --tap-reveal-base: #17171b;
+  --tap-reveal-1: #1d1d22;
+  --tap-reveal-2: #222228;
+  --tap-reveal-3: #28282f;
+  --tap-reveal-twinkle: #3f3f46;
+  --tap-reveal-flash: #e4e4e7;
+  color-scheme: dark;
+}
+
+/* Registered so the hover light animates. */
+@property --rim {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --hot {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-stack);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+  }
+
+  /*
+    Slowly drifting blues: two layers of soft light that move past each other
+    over a minute or more. Transform-only, so the GPU does it. Every blob is a
+    shade of --hue, so a rebrand moves the whole sky.
+  */
+  html::before,
+  body::before {
+    content: '';
+    position: fixed;
+    inset: -30%;
+    pointer-events: none;
+    z-index: 0;
+    will-change: transform;
+  }
+  html::before {
+    background:
+      radial-gradient(30% 26% at 22% 24%, hsl(var(--hue) 100% 65% / var(--drift-a)), transparent 70%),
+      radial-gradient(26% 24% at 74% 62%, hsl(calc(var(--hue) - 19) 93% 60% / var(--drift-b)), transparent 70%),
+      radial-gradient(22% 20% at 40% 82%, hsl(calc(var(--hue) + 3) 83% 53% / var(--drift-b)), transparent 70%);
+    animation: drift-a 75s ease-in-out infinite alternate;
+  }
+  body::before {
+    background:
+      radial-gradient(24% 22% at 70% 22%, hsl(calc(var(--hue) + 4) 100% 74% / var(--drift-b)), transparent 70%),
+      radial-gradient(28% 24% at 26% 66%, hsl(calc(var(--hue) - 19) 89% 48% / var(--drift-c)), transparent 70%),
+      radial-gradient(20% 18% at 84% 84%, hsl(calc(var(--hue) - 31) 92% 69% / var(--drift-c)), transparent 70%);
+    animation: drift-b 95s ease-in-out infinite alternate;
+  }
+
+  /*
+    Paper grain over everything: uneven, softly lit noise (cuicui.day's recipe).
+    Change none of these numbers. Inverted on the light theme.
+  */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20700%20700%27%20width%3D%27700%27%20height%3D%27700%27%3E%3Cdefs%3E%3Cfilter%20id%3D%27n%27%20x%3D%27-20%25%27%20y%3D%27-20%25%27%20width%3D%27140%25%27%20height%3D%27140%25%27%20filterUnits%3D%27objectBoundingBox%27%20primitiveUnits%3D%27userSpaceOnUse%27%20color-interpolation-filters%3D%27linearRGB%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%270.2%27%20numOctaves%3D%274%27%20seed%3D%2715%27%20stitchTiles%3D%27stitch%27%20x%3D%270%25%27%20y%3D%270%25%27%20width%3D%27100%25%27%20height%3D%27100%25%27%20result%3D%27t%27%2F%3E%3CfeSpecularLighting%20surfaceScale%3D%275%27%20specularConstant%3D%270.8%27%20specularExponent%3D%2720%27%20lighting-color%3D%27white%27%20x%3D%270%25%27%20y%3D%270%25%27%20width%3D%27100%25%27%20height%3D%27100%25%27%20in%3D%27t%27%20result%3D%27s%27%3E%3CfeDistantLight%20azimuth%3D%273%27%20elevation%3D%2796%27%2F%3E%3C%2FfeSpecularLighting%3E%3CfeColorMatrix%20type%3D%27saturate%27%20values%3D%270%27%20x%3D%270%25%27%20y%3D%270%25%27%20width%3D%27100%25%27%20height%3D%27100%25%27%20in%3D%27s%27%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Crect%20width%3D%27700%27%20height%3D%27700%27%20fill%3D%27black%27%2F%3E%3Crect%20width%3D%27700%27%20height%3D%27700%27%20fill%3D%27white%27%20filter%3D%27url(%23n)%27%2F%3E%3C%2Fsvg%3E");
+    background-size: 400px auto;
+    background-repeat: repeat;
+    opacity: 0.05;
+    filter: var(--noise-filter);
+    z-index: 9999;
+  }
+
+  /* The app is one screen-sized frame; only the views inside it scroll. */
+  #root {
+    position: relative;
+    height: 100dvh;
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px; /* below 16px iPhones zoom in on focus */
+  }
+
+  input[type='date'] {
+    min-height: 44px;
+  }
+
+  ::selection {
+    background: hsl(var(--hue) 100% 60% / 0.3);
+  }
+}
