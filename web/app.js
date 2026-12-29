@@ -263,3 +263,72 @@ function bloom(name, x, y) {
     ], { duration: 1100, easing: "cubic-bezier(.2,.8,.2,1)" }).finished.finally(() => el.remove());
   });
 }
+
+// ---------- Sticker links: press and hold, right-click, or the button in the bar ----------
+
+const local = ["localhost", "127.0.0.1"].includes(location.hostname); // the laptop itself; a phone cannot open these
+const sheet = $("#sheet"), linkMode = $("#link-mode");
+function setLinking(on) {
+  linkMode.setAttribute("aria-pressed", on);
+  document.body.classList.toggle("linking", on);
+  if (on) toast("Tap a button to get its sticker link", false, true); else $("#toast").classList.remove("up");
+}
+function openLink(name) {
+  setLinking(false);
+  $("#sheet-title").textContent = name;
+  if (data.phone) $("#sheet-how").innerHTML = "In Shortcuts, make an NFC automation, add a-Shell's <b>Execute Command</b> and paste this.";
+  $("#sheet-link").value = data.phone ? `python3 kaminari.py ${name}` : `${local ? data.address : location.origin}/press/${encodeURIComponent(name)}`;
+  $("#sheet-copy").textContent = data.phone ? "Copy command" : "Copy link";
+  sheet.showModal();
+}
+$("#sheet-copy").onclick = async (e) => {
+  const field = $("#sheet-link");
+  field.focus();
+  field.setSelectionRange(0, field.value.length);
+  // The modern clipboard needs https, which a laptop on the home Wi-Fi does not have.
+  let ok = document.execCommand("copy");
+  if (!ok) try { await navigator.clipboard.writeText(field.value); ok = true; } catch {}
+  e.target.textContent = ok ? "Copied" : "Press and hold the link to copy it";
+};
+$("#sheet-close").onclick = () => sheet.close();
+sheet.addEventListener("click", (e) => { if (e.target === sheet) sheet.close(); });
+{
+  let from = null;
+  const drop = (e) => { if (from === null) return; if (e.clientY - from > 90) sheet.close(); from = null; sheet.style.transform = ""; };
+  for (const el of [$(".grip"), $(".sheet-head")]) {
+    el.addEventListener("pointerdown", (e) => { if (!e.target.closest("button")) { from = e.clientY; el.setPointerCapture(e.pointerId); } });
+    el.addEventListener("pointermove", (e) => { if (from !== null) sheet.style.transform = `translateY(${Math.max(0, e.clientY - from)}px)`; });
+    el.addEventListener("pointerup", drop);
+    el.addEventListener("pointercancel", drop);
+  }
+}
+linkMode.onclick = () => setLinking(linkMode.getAttribute("aria-pressed") !== "true");
+
+let hold = null, held = false, startAt = null;
+const views = $("#views"), letGo = () => clearTimeout(hold);
+views.addEventListener("pointerdown", (e) => {
+  const b = e.target.closest("[data-name]");
+  held = false;
+  if (!b || e.button) return;
+  startAt = [e.clientX, e.clientY];
+  hold = setTimeout(() => { held = true; openLink(b.dataset.name); }, 550);
+});
+for (const t of ["pointerup", "pointercancel", "pointerleave"]) views.addEventListener(t, letGo);
+views.addEventListener("pointermove", (e) => { if (startAt && Math.hypot(e.clientX - startAt[0], e.clientY - startAt[1]) > 10) letGo(); });
+views.addEventListener("contextmenu", (e) => {
+  const b = e.target.closest("[data-name]");
+  if (!b) return;
+  e.preventDefault();
+  letGo();
+  if (!sheet.open) openLink(b.dataset.name);
+});
+views.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-name]");
+  if (!b || held) { held = false; return; }
+  if (document.body.classList.contains("linking")) return openLink(b.dataset.name);
+  if (b.matches(".look")) {
+    const r = b.getBoundingClientRect(); // a keyboard press has no pointer position
+    bloom(b.dataset.name, e.clientX || r.x + r.width / 2, e.clientY || r.y + r.height / 2);
+  }
+  send(b);
+});
