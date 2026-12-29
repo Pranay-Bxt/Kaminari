@@ -447,3 +447,62 @@ class Window(tk.Tk):
         e.bind("<Return>", lambda _: on_enter())
         e.focus()
         return e
+
+    # Setting up the blaster
+
+    def show_login(self):
+        self.token = None
+        self.clear()
+        self.label("The IR blaster must be in the Smart Life app.\nThere: Me > gear icon > Account and Security. "
+                   "Type the User Code shown at the bottom.")
+        code = self.entry(lambda: self.ask_qr(code.get().strip()))
+        self.button("Show QR code", lambda: self.ask_qr(code.get().strip()))
+
+    def ask_qr(self, user_code):
+        if not user_code:
+            return self.say("Type the User Code first.")
+        self.work("Asking Tuya...", lambda: self.login.qr_code(CLIENT_ID, SCHEMA, user_code),
+                  lambda reply: self.show_qr(user_code, reply))
+
+    def show_qr(self, user_code, reply):
+        if not reply.get("success"):
+            return self.say(f"Tuya refused that code: {reply.get('msg')}")
+        self.token = reply["result"]["qrcode"]
+        self.clear()
+        self.label("In the Smart Life app: Home > + > Scan. Scan this and confirm.")
+        qr = segno.make(f"tuyaSmart--qrLogin?token={self.token}", error="q")
+        self.qr_image = tk.PhotoImage(data=qr.png_data_uri(scale=6).split(",", 1)[1])
+        tk.Label(self.body, image=self.qr_image, bg="white").pack(pady=6)
+        self.button("Start again", self.show_login)
+        self.say("Waiting for your scan...")
+        self.after(2000, self.poll, self.token, user_code)
+
+    def poll(self, token, user_code):
+        if token != self.token:
+            return
+
+        def job():
+            ok, info = self.login.login_result(token, CLIENT_ID, user_code)
+            return account_devices(user_code, info) if ok else None
+
+        def then(devices):
+            if token != self.token:
+                return
+            if devices is None:
+                self.after(2000, self.poll, token, user_code)
+            elif len(devices) == 1:
+                self.use(devices[0])
+            else:
+                self.show_devices(devices)
+        self.work("Waiting for your scan...", job, then)
+
+    def show_devices(self, devices):
+        self.clear()
+        self.label("Which one is the IR blaster?" if devices else "That account has no devices. Add the IR blaster to Smart Life first.")
+        for device in devices:
+            self.button(device.name, lambda d=device: self.use(d))
+        self.button("Start again", self.show_login, BG)
+        self.say("")
+
+    def use(self, device):
+        self.work(f"Connecting to {device.name}...", lambda: add_blaster(device), lambda _: self.show_home())
