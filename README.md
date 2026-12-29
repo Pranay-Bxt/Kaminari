@@ -78,3 +78,21 @@ The laptop has to be awake with the app running. Closing the window does not sto
 3. For a sticker, use a-Shell's **Execute Command** with `python3 kaminari.py Neon Tokyo`.
 
 Copy it again after you add looks. The phone and the laptop each remember whether the strip is on, so **Swap them** in the Strip view puts it right if they disagree.
+
+## When something does not work
+
+| What happens | Try this |
+|---|---|
+| "No button seen", or it maps only now and then | Turn off LED lights that shine on the blaster. Press briefly and wait 3 seconds between presses. |
+| The strip ignores a colour | It ignores everything while it is off. Start looks with `Strip on`. |
+| The strip's on and off are the wrong way round | Its remote has one power signal that flips it. Click `Strip fix on-off` once. |
+| A light flickers on and off | It acts on every repeat of a signal. The strip's signals are therefore sent once. |
+| An effect look lands on another effect | Remotes can only step to the next effect, not pick one. |
+| Stickers stopped working | The router gave the laptop a new address. Reserve its address in the router. |
+
+`.venv\Scripts\python listen.py 60` prints everything the blaster hears for a minute.
+
+## How the signals work
+
+- **The 24-button remote** sends standard NEC codes. `family.py` lists all 24.
+- **The colour-wheel remote** sends 11 bits, lowest first: an 8-bit value and a 3-bit kind. The kinds are buttons, the wheel (256 spots, clockwise from the top), the white slider and the brightness slider. So any colour on the wheel can be built without mapping it: `strip_signal(strip_code(1, spot))` in `lights.py`.
