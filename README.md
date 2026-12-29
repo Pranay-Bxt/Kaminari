@@ -41,3 +41,19 @@ The test needs no blaster and changes no lights. The last line starts the app; m
 3. Type it into Kaminari, click **Show QR code**, and scan it from inside Smart Life.
 
 This is needed once. It uses the public Tuya sign-in of Home Assistant, so Smart Life shows that name.
+
+## Map your lights
+
+Click **Map a button from my remote**, type a name, click **Map**, and press that button on the remote, 5 to 10 cm from the blaster.
+
+Start each name with `Stand` or `Strip`, followed by what it does, such as `Stand pink`, `Strip off` or `Stand mode+`. The app then sorts it into the right group with the right colour. Any other name works too and is listed under other buttons.
+
+**You may not have to map everything.** If your remotes are like mine, close the app and run:
+
+| Your remote | Do this |
+|---|---|
+| 24 buttons, colours in rows | Map only the red button as `Red`, then run `.venv\Scripts\python family.py Red Stand` |
+| White, with a colour wheel | Map nothing, run `.venv\Scripts\python presets.py strip` |
+| Both, or you mapped your own | Run `.venv\Scripts\python presets.py` for levels and starter looks |
+
+Then click **Combine buttons into one look** to make your own.
