@@ -212,3 +212,74 @@ def test_phone():
 
 
 test_phone()
+
+
+def test_voice():
+    """A pretend Sinric Pro server talks to the real voice.listen()."""
+    import time
+    from websockets.sync.server import serve
+    import voice
+    codes = {"key": "0" * 8 + "-0000" * 3 + "-" + "0" * 12, "secret": "s" * 40, "device": "a" * 24}
+    assert voice.wrong(codes) is None and voice.wrong({**codes, "device": "nope"}) == "device"
+    data = {"google": dict(codes), "buttons": {"Strip on": "", "Stand on": ""},
+            "looks": {"Neon Tokyo": [], "Stand brightness 1": [], "Ocean Eyes": [], "All off": []}}
+    assert voice.number_looks(data) == {"Neon Tokyo": 1, "Ocean Eyes": 2, "All off": 3}
+    del data["looks"]["Neon Tokyo"]
+    data["looks"]["Sunset"] = []
+    assert voice.number_looks(data) == {"Ocean Eyes": 2, "All off": 3, "Sunset": 4}, "numbers stay with their look"
+    pressed, notes, replies, headers = [], [], [], []
+
+    def request(action, value, secret=codes["secret"], device=codes["device"]):
+        # Spaces and order differ from ours on purpose: the signature is over the text as sent.
+        payload = json.dumps({"type": "request", "value": value, "action": action, "deviceId": device, "replyToken": "t", "clientId": "c"})
+        return f'{{"header":{{}},"payload":{payload},"signature":{{"HMAC":"{voice.sign(secret, payload)}"}}}}'
+
+    def pretend(socket):
+        headers.append(socket.request.headers)
+        assert voice.status != "Connected.", "opening the line does not mean the codes were accepted"
+        socket.send('{"timestamp":1}')
+        for bad in (request("setBrightness", {"brightness": 2}, "x" * 40), request("setBrightness", {"brightness": 2}, device="b" * 24)):
+            socket.send(bad)
+        for good in (("setBrightness", {"brightness": 2}), ("setPowerState", {"state": "Off"}), ("setPowerState", {"state": "On"}),
+                     ("setBrightness", {"brightness": 1}), ("setBrightness", {"brightness": 4}), ("setColor", {"color": {}})):
+            socket.send(request(*good))
+            replies.append(socket.recv(timeout=5))
+        assert voice.status == "Connected."
+        # then the connection drops, as it does when the laptop sleeps
+
+    def press(name):
+        pressed.append(name)
+        if name == "Sunset":
+            raise OSError("no blaster")
+
+    def wait(seconds, ready):
+        end = time.monotonic() + seconds
+        while not ready() and time.monotonic() < end:
+            time.sleep(0.02)
+        assert ready(), (headers, pressed, voice.status)
+
+    saved = {}
+    with serve(pretend, "127.0.0.1", 0) as server:
+        voice.SERVER = f"ws://127.0.0.1:{server.socket.getsockname()[1]}/"
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        threading.Thread(target=voice.listen, args=(lambda: saved, press, notes.append), daemon=True).start()
+        time.sleep(0.2)
+        assert not headers, "nothing connects before the codes are saved"
+        saved.update(data)
+        voice.use(codes)
+        wait(5, lambda: len(replies) == 6)
+        assert (headers[0]["appkey"], headers[0]["deviceids"]) == (codes["key"], codes["device"])
+        wait(5, lambda: len(notes) == 7)
+        assert pressed == ["Ocean Eyes", "All off", "Strip on", "Stand on", "Sunset"], "unsigned and foreign requests press nothing"
+        assert notes[0] == "Google Ocean Eyes sent" and notes[-2] == "Google Sunset failed: no blaster"
+        assert notes[4] == "Google setBrightness {'brightness': 1} matches nothing"
+        for raw in replies:
+            reply = json.loads(raw)
+            sent = raw[raw.index('"payload":') + 10:raw.rindex(',"signature"')]
+            assert reply["signature"]["HMAC"] == voice.sign(codes["secret"], sent) and reply["payload"]["replyToken"] == "t"
+        assert [json.loads(raw)["payload"]["success"] for raw in replies] == [True, True, True, False, True, False]
+        wait(12, lambda: len(headers) > 1)  # it comes back by itself
+    print("voice ok")
+
+
+test_voice()
