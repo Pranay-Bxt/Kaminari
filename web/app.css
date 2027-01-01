@@ -211,6 +211,10 @@ html::before, body::before, body::after { content: none; }
 #song-buttons button { width: 56px; height: 52px; display: grid; place-items: center; color: #fff; }
 #song-buttons svg { width: 30px; height: 30px; fill: currentColor; }
 #song-buttons [data-song="play"] svg, #song-buttons [data-song="pause"] svg { width: 38px; height: 38px; }
+#song-place:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 0; font-size: 12px; font-weight: 500; color: rgb(255 255 255 / 0.7); font-variant-numeric: tabular-nums; }
+#song-line { grid-column: 1 / -1; }
+#song-at { text-align: left; }
+#song-left { text-align: right; }
 @media (hover: hover) {
   .icon-button:hover, .views button:hover { color: var(--ink); }
   .edge:hover, .step:not(.pill-on):hover { background: var(--track); }
