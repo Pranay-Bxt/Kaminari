@@ -163,3 +163,24 @@ def told(answer):
         "at": answer.get("progress_ms") or 0,
         "long": item.get("duration_ms") or 0,
     }
+
+
+def song():
+    """The song now. Several screens may ask; Spotify is asked at most every two seconds."""
+    if not connected():
+        return {"connected": False}
+    with lock:
+        age = time.time() - seen["at"]
+        if age > 2:
+            try:
+                code, answer = call("?additional_types=track,episode")
+                if code not in (200, 204):
+                    raise Refused("Spotify does not answer right now.")
+                seen.update(at=time.time(), song=told(answer))
+                age = 0
+            except (Refused, OSError) as e:
+                return {"connected": connected(), **(seen["song"] or {"title": None}), "playing": False, "trouble": str(e) if isinstance(e, Refused) else "No connection to Spotify."}
+        now = dict(seen["song"])
+        if now.get("playing"):
+            now["at"] = min(now["long"], now["at"] + round(age * 1000))
+        return {"connected": True, **now}
