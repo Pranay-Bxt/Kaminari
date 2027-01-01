@@ -166,6 +166,11 @@ html::before, body::before, body::after { content: none; }
 .cube .size { visibility: hidden; }
 .cube b { position: absolute; inset: 0; text-align: center; font-weight: inherit; backface-visibility: hidden; transform: translateZ(0.6em); opacity: 0; }
 .cube b + b { transform: rotateX(-90deg) translateZ(0.6em); opacity: 1; }
+/* Liquid glass: glass.js bends the light in the rim. Browsers that cannot do that show frosted glass. */
+.liquid { position: relative; flex: 0 1 460px; min-width: 0; padding: 20px; border-radius: 34px; background: linear-gradient(160deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.02) 45%, rgb(255 255 255 / 0.07)), rgb(8 8 14 / 0.42); text-shadow: 0 1px 10px rgb(0 0 0 / 0.5); -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); box-shadow: inset 0 0 22px rgb(255 255 255 / 0.07), 0 18px 50px rgb(0 0 0 / 0.35); }
+.liquid::before { content: ""; position: absolute; inset: 0; padding: 1.2px; border-radius: inherit; background: linear-gradient(135deg, rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.12) 28%, rgb(255 255 255 / 0.06) 62%, rgb(255 255 255 / 0.5)); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
+.line { height: 5px; border-radius: 5px; background: rgb(255 255 255 / 0.2); overflow: hidden; }
+.line i { display: block; height: 100%; border-radius: 5px; background: rgb(255 255 255 / 0.92); }
 /* ---------- Standby: always dark, whatever the theme ---------- */
 #standby { position: fixed; inset: 0; z-index: 40; background: #020203; color: rgb(255 255 255 / 0.88); overflow: hidden; }
 #standby > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
