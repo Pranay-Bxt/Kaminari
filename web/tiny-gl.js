@@ -36,3 +36,21 @@ export class Triangle {
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   }
 }
+export class Program {
+  constructor(gl, { vertex, fragment, uniforms }) {
+    const program = (this.program = gl.createProgram());
+    for (const [type, text] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, text);
+      gl.compileShader(shader);
+      gl.attachShader(program, shader);
+    }
+    gl.bindAttribLocation(program, 0, "position");
+    gl.linkProgram(program);
+    this.uniforms = uniforms;
+    this.active = Array.from({ length: gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS) ?? 0 }, (_, i) => {
+      const { name, type } = gl.getActiveUniform(program, i);
+      return { name, type, at: gl.getUniformLocation(program, name) };
+    });
+  }
+}
