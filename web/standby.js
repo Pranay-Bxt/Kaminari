@@ -382,6 +382,7 @@ function stop() {
   song.stop();
   lock?.release();
   lock = null;
+  refresh();
 }
 $("#standby-close").onclick = stop;
 addEventListener("keydown", (e) => { if (e.key === "Escape" && open) stop(); });
