@@ -195,6 +195,7 @@ function show() {
 }
 
 let drawn = "";
+let version;
 async function refresh() {
   try {
     data = await (await fetch("/state")).json();
@@ -203,6 +204,8 @@ async function refresh() {
       make("button", "btn-gen", { textContent: "Try again", onclick: refresh }));
     return;
   }
+  if (version && data.version !== version && $("#standby").hidden) return location.reload(); // Kaminari was updated while this page was open
+  version ??= data.version;
   $("#setup").hidden = !local || !!data.phone;
   const now = JSON.stringify([data.looks, data.buttons]);
   if (now !== drawn) { drawn = now; looksView(); LAMPS.forEach(lampView); }
