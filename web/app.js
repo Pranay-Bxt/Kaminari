@@ -228,16 +228,18 @@ function send(button) {
   const name = button.dataset.name;
   button.classList.add("sending");
   line = line.then(async () => {
-    toast(`Sending ${name}`, false, true);
+    const grows = data.looks[name] && island.there();
+    grows ? island.wait(name) : toast(`Sending ${name}`, false, true);
     try {
       const r = await fetch(`/press/${encodeURIComponent(name)}`, { method: "POST" });
-      if (!r.ok) return toast(await r.text(), true);
+      if (!r.ok) { island.close(); return toast(await r.text(), true); }
       apply(lamps, name);
       show();
       const [lamp, what] = split(name);
       const ignored = lamp === "Strip" && lamps.Strip?.on === false && !["off", "fix on-off"].includes(what);
-      ignored ? toast("The strip is off, so it ignored that. Tap On first.", true) : toast(`${name} sent`);
+      ignored ? toast("The strip is off, so it ignored that. Tap On first.", true) : grows ? island.show() : toast(`${name} sent`);
     } catch {
+      island.close();
       toast(noAnswer(), true);
     } finally {
       button.classList.remove("sending");
