@@ -69,6 +69,10 @@ Open the address shown at the bottom of the mapping window in Safari, then **Sha
 
 The laptop has to be awake with the app running. Closing the window does not stop it; **Quit** in the mapping window does.
 
+### The Dynamic Island
+
+On an iPhone that has one, a look's message grows out of the island: two lights slide out while it is being sent, then it opens and they light up. This only works in the app on your **Home Screen**, while it is open. Pages are not allowed to use the island from the background.
+
 ### Without the laptop
 
 `phone.py` runs in the free app **a-Shell mini** and talks to the blaster by itself. It needs a blaster with protocol 3.5.
