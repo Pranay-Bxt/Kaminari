@@ -21,7 +21,7 @@ from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from tkinter import messagebox
-from urllib.parse import unquote
+from urllib.parse import unquote, urlsplit
 from urllib.request import urlopen
 
 import segno
@@ -336,6 +336,8 @@ class Phone(BaseHTTPRequestHandler):
             return self.reply(200, json.dumps(state()), "application/json")
         if path == "/song":
             return self.reply(200, json.dumps(spotify.song()), "application/json")
+        if path.startswith("/song/"):
+            return self.press_song(path.removeprefix("/song/"))
         if path == "/show" and self.show and self.client_address[0] == "127.0.0.1":
             self.show.set()
             return self.reply(200, "Shown.")
@@ -349,6 +351,17 @@ class Phone(BaseHTTPRequestHandler):
         self.reply(200, f"Sent {name}.")
 
     do_POST = do_GET
+
+    def press_song(self, name):
+        # Only Kaminari's own page may press these: a browser always says which page a POST comes from.
+        origin = self.headers.get("Origin")
+        if self.command != "POST" or name not in spotify.BUTTONS or not origin or urlsplit(origin).netloc != self.headers.get("Host"):
+            return self.reply(403, "Only the buttons on Kaminari's own page can do that.")
+        try:
+            spotify.button(name)
+        except (spotify.Refused, OSError) as e:
+            return self.reply(502, str(e) if isinstance(e, spotify.Refused) else "No connection to Spotify.")
+        self.reply(200, "Done.")
 
     def log_message(self, *args):
         pass  # pythonw has no console to log to
