@@ -162,6 +162,10 @@ html::before, body::before, body::after { content: none; }
 @keyframes fade { from { opacity: 0; } }
 
 @font-face { font-family: Standby; src: url("/inter.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+.cube { position: relative; height: 1.2em; margin-top: -0.1em; margin-right: -0.035em; transform-style: preserve-3d; transform: translateZ(-0.6em) rotateX(90deg); }
+.cube .size { visibility: hidden; }
+.cube b { position: absolute; inset: 0; text-align: center; font-weight: inherit; backface-visibility: hidden; transform: translateZ(0.6em); opacity: 0; }
+.cube b + b { transform: rotateX(-90deg) translateZ(0.6em); opacity: 1; }
 /* ---------- Standby: always dark, whatever the theme ---------- */
 #standby { position: fixed; inset: 0; z-index: 40; background: #020203; color: rgb(255 255 255 / 0.88); overflow: hidden; }
 #standby > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
