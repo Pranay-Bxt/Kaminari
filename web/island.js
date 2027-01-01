@@ -40,5 +40,14 @@ function wait(name) {
   $("span", el).textContent = wordsOf(after);
   el.dataset.at = "small";
 }
+/** The look is on: the island opens and the lights come on. */
+function show() {
+  el.dataset.at = "big";
+  closing = setTimeout(close, 2600);
+}
+function close() {
+  clearTimeout(closing);
+  delete el.dataset.at;
+}
 return { there, wait, show, close };
 })();
