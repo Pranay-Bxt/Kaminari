@@ -64,60 +64,50 @@ vec3 scene(vec2 p) {
   return wall + tubes(p, 0.03 + 0.95 * smoke * smoke + 0.12 * smoke);
 }`;
 
-// Neon Tokyo: blurred city lights through a window in the rain.
+// Neon Tokyo: the time on the far side of a wet window at night.
 SCENES.rain = `
-vec3 city(vec2 p) {
-  float wet = step(p.y, -0.34);
-  if (wet > 0.5) { p.y = -0.68 - p.y; p.x += 0.03 * (noise(vec2(p.x * 3.0, p.y * 22.0 + uTime * 0.5)) - 0.5); p.y *= 0.62; }
-  vec3 c = mix(uA, uB, smoothstep(-1.2, 1.2, p.x + 0.4 * noise(p * 2.0))) * 0.26 * exp(-2.6 * abs(p.y + 0.2));
-  // Tall signs, out of focus
-  for (int i = -1; i <= 1; i++) {
-    float lane = floor(p.x * 2.6) + float(i), k = hash(vec2(lane, 41.0));
-    float side = abs(p.x - (lane + 0.2 + 0.6 * k) / 2.6), top = 0.1 + 0.65 * hash(vec2(lane, 43.0));
-    c += mix(uB, uA, step(0.5, k)) * exp(-side * side * 900.0 * (0.4 + k)) * smoothstep(top + 0.12, top - 0.12, p.y) * step(0.35, k) * (0.34 + 0.06 * sin(uTime * (0.4 + k) + k * 50.0));
+vec3 street(vec2 p) {
+  vec3 c = mix(uA, uB, smoothstep(-0.9, 0.9, p.x + 0.5 * noise(p * 1.3))) * 0.05 * exp(-1.5 * abs(p.y + 0.55));
+  for (int i = 0; i < 9; i++) { // far lights, completely out of focus
+    float n = float(i), h = hash(vec2(n, 3.0)), k = hash(vec2(n, 8.0));
+    vec2 at = vec2((n / 8.0 * 2.0 - 1.0) * 1.9 + 0.2 * h, -0.75 + 0.85 * k * k);
+    vec2 d = (p - at) / vec2(0.16 + 0.2 * h, 0.16 + 0.3 * k);
+    vec3 tint = h < 0.4 ? uA : h < 0.8 ? uB : vec3(1.0, 0.55, 0.25);
+    c += tint * exp(-dot(d, d)) * (0.15 + 0.03 * sin(uTime * (0.2 + k) + n * 2.0));
   }
-  for (int i = 0; i < 3; i++) {
-    float n = float(i), size = 2.0 + n * 1.5;
-    vec2 q = p * size + vec2(uTime * 0.012 * (n + 1.0), n * 7.3), cell = floor(q);
-    for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) {
-      vec2 id = cell + vec2(x, y);
-      float h = hash(id + n * 31.0);
-      if (h < 0.3) continue;
-      vec2 at = id + 0.5 + (vec2(hash(id + 3.1), hash(id + 7.7)) - 0.5) * 0.8;
-      float r = 0.17 + 0.22 * hash(id + 1.7), d = length(q - at);
-      float disc = smoothstep(r, r * 0.84, d) * (0.5 + 0.5 * smoothstep(0.0, r, d));
-      float high = (at.y - n * 7.3) / size;
-      vec3 c1 = mix(uA, uB, step(0.5, hash(id + 9.0)));
-      c1 = mix(c1, vec3(1.0, 0.72, 0.42), step(0.86, hash(id + 5.0)) * 0.7);
-      c += c1 * disc * exp(-high * high * 6.5) * (0.72 + 0.28 * sin(uTime * (0.15 + 0.3 * h) + h * 40.0)) * 0.62;
-    }
+  return c;
+}
+/** Where a drop bends the view to. The third part is its bright edge. */
+vec3 drops(vec2 p) {
+  vec3 b = vec3(0.0);
+  for (int i = 0; i < 2; i++) { // small ones that sit and dry
+    float n = float(i), size = 9.0 + n * 9.0;
+    vec2 g = p * size + n * 5.3, id = floor(g);
+    float h = hash(id + n * 17.0), life = fract(uTime * 0.02 + h * 9.0);
+    vec2 d = g - id - 0.5 - (vec2(hash(id + 2.3), hash(id + 4.9)) - 0.5) * 0.6;
+    float r = (0.06 + 0.13 * hash(id + 8.1)) * step(0.55, h) * smoothstep(0.0, 0.06, life) * smoothstep(1.0, 0.5, life);
+    if (r > 0.01) { float m = smoothstep(r, r * 0.7, length(d)); b += vec3(-d / r * m * 0.16, m * smoothstep(0.45, 0.0, length(d / r - vec2(-0.3, 0.45)))); }
   }
-  return c * (1.0 - 0.35 * wet);
+  for (int i = 0; i < 3; i++) { // heavy ones that run down in jerks and leave a wet line
+    float n = float(i), wide = 0.34 + n * 0.11, lane = floor(p.x / wide + n * 0.37);
+    float k = hash(vec2(lane, n + 1.0)), run = uTime * (0.02 + 0.035 * k) + k * 9.0, go = fract(run), seed = hash(vec2(lane, floor(run) + n * 17.0));
+    float y = 1.2 - 2.5 * (go + 0.022 * sin(go * 34.0) + 0.012 * sin(go * 71.0));
+    float x = (lane - n * 0.37 + 0.2 + 0.6 * seed) * wide + 0.016 * sin(p.y * 6.0 + seed * 20.0) + 0.006 * sin(p.y * 23.0 + seed * 9.0);
+    vec2 e = p - vec2(x, y);
+    float size = 0.017 + 0.014 * seed;
+    vec2 s = e / (size * vec2(1.0, e.y > 0.0 ? 1.7 : 1.0));
+    float body = smoothstep(1.0, 0.7, length(s)), line = smoothstep(0.75, 0.1, abs(e.x) / size) * step(0.0, e.y) * exp(-e.y * 1.5) * (1.0 - body);
+    b += vec3(-s * body * 0.2, body * smoothstep(0.5, 0.0, length(s - vec2(-0.3, 0.4))));
+    b.x -= e.x / size * line * 0.045;
+  }
+  return b;
 }
 vec3 scene(vec2 p) {
-  vec2 bend = vec2(0.0);
-  float shine = 0.0;
-  // Drops that sit on the glass and slowly dry
-  vec2 g = p * 6.0, id = floor(g);
-  float h = hash(id), life = fract(uTime * 0.025 + h * 7.0);
-  vec2 d = g - id - 0.5 - (vec2(hash(id + 2.3), hash(id + 4.9)) - 0.5) * 0.55;
-  float r = (0.05 + 0.17 * pow(hash(id + 8.1), 2.0)) * step(0.3, h) * smoothstep(0.0, 0.08, life) * smoothstep(1.0, 0.6, life);
-  float m = smoothstep(r, r * 0.55, length(d)) * step(0.01, r);
-  bend -= d / max(r, 0.01) * m * 0.42;
-  shine += m * smoothstep(0.35, 0.0, length(d / max(r, 0.01) - vec2(-0.35, 0.4)));
-  // Drops that run down and leave a wet line
-  for (int i = 0; i < 2; i++) {
-    float n = float(i), wide = 0.3 + n * 0.13, lane = floor(p.x / wide + n * 0.5);
-    float k = hash(vec2(lane, n + 1.0)), run = uTime * (0.045 + 0.05 * k) + k * 9.0, go = fract(run);
-    float seed = hash(vec2(lane, floor(run) + n * 17.0));
-    float x = (lane - n * 0.5 + 0.25 + 0.5 * seed) * wide + 0.012 * sin(p.y * 7.0 + seed * 20.0);
-    vec2 e = p - vec2(x, 1.25 - 2.6 * (go + 0.035 * sin(go * 26.0)));
-    float size = 0.034 + 0.02 * seed, body = smoothstep(size, size * 0.5, length(e * vec2(1.0, 0.8)));
-    float line = smoothstep(size * 0.6, 0.0, abs(e.x)) * step(0.0, e.y) * exp(-e.y * 2.4);
-    bend -= e / size * body * 0.42 + vec2(e.x / size, 0.0) * line * 0.22;
-    shine += body * smoothstep(0.4, 0.0, length(e / size - vec2(-0.3, 0.4)));
-  }
-  return city(p + bend) * (1.0 + 0.9 * min(length(bend) * 4.0, 1.0)) + shine * 0.34 * mix(uA, vec3(1.0), 0.6);
+  vec3 b = drops(p);
+  float mist = 0.55 + 0.5 * clouds(p * 2.0 + uTime * 0.01);
+  float wet = min(length(b.xy) * 9.0, 1.0);
+  vec3 c = street(p + b.xy) + tubes(p + b.xy, mist * 0.75);
+  return c * (1.0 + 0.35 * wet) + b.z * 0.3 * mix(uA, vec3(1.0), 0.5);
 }`;
 
 // Ocean Eyes: looking up through deep water.
