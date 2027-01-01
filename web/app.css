@@ -161,7 +161,20 @@ html::before, body::before, body::after { content: none; }
 @keyframes rise { from { transform: translateY(100%); } }
 @keyframes fade { from { opacity: 0; } }
 
+/* ---------- Standby: always dark, whatever the theme. The rays are the picture, everything else stays small ---------- */
 @font-face { font-family: Standby; src: url("/inter.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+#standby { position: fixed; inset: 0; z-index: 40; background: #000; color: rgb(255 255 255 / 0.92); overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, Standby, system-ui, sans-serif; }
+#picture { position: absolute; inset: 0; }
+#picture > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#picture::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgb(0 0 0 / 0.5)); } /* the words stay readable on bright pictures */
+.wanders > div:first-child { text-shadow: 0 2px 18px rgb(0 0 0 / 0.45); }
+#screens { position: absolute; inset: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+#screens::-webkit-scrollbar { display: none; }
+.screen { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+.wanders { height: 100%; display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; padding: 0 max(clamp(24px, 5.5vw, 84px), env(safe-area-inset-right)) calc(clamp(56px, 10dvh, 92px) + env(safe-area-inset-bottom)) max(clamp(24px, 5.5vw, 84px), env(safe-area-inset-left)); transition: transform 6s ease-in-out; }
+.wanders > div:first-child { flex: none; }
+.wanders p { font-size: clamp(16px, 2.5dvh, 22px); font-weight: 500; letter-spacing: -0.01em; color: rgb(255 255 255 / 0.72); font-variant-numeric: tabular-nums; }
+.time { display: flex; height: 1em; margin: 0.06em 0 -0.12em -0.05em; font-size: clamp(64px, 13dvh, 120px); font-weight: 600; line-height: 1.2; letter-spacing: 0; font-variant-numeric: tabular-nums; perspective: 1000px; }
 .cube { position: relative; height: 1.2em; margin-top: -0.1em; margin-right: -0.035em; transform-style: preserve-3d; transform: translateZ(-0.6em) rotateX(90deg); }
 .cube .size { visibility: hidden; }
 .cube b { position: absolute; inset: 0; text-align: center; font-weight: inherit; backface-visibility: hidden; transform: translateZ(0.6em); opacity: 0; }
@@ -171,90 +184,33 @@ html::before, body::before, body::after { content: none; }
 .liquid::before { content: ""; position: absolute; inset: 0; padding: 1.2px; border-radius: inherit; background: linear-gradient(135deg, rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.12) 28%, rgb(255 255 255 / 0.06) 62%, rgb(255 255 255 / 0.5)); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
 .line { height: 5px; border-radius: 5px; background: rgb(255 255 255 / 0.2); overflow: hidden; }
 .line i { display: block; height: 100%; border-radius: 5px; background: rgb(255 255 255 / 0.92); }
-/* ---------- Standby: always dark, whatever the theme ---------- */
-#standby { position: fixed; inset: 0; z-index: 40; background: #020203; color: rgb(255 255 255 / 0.88); overflow: hidden; }
-#standby > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-#screens { position: absolute; inset: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
-#screens::-webkit-scrollbar { display: none; }
-.screen { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; }
-.wanders { position: relative; height: 100%; transition: transform 6s ease-in-out; }
-/* The picture writes the time. These letters are for screen readers, and for devices that cannot draw it. */
-#standby time { position: absolute; inset: 0; display: grid; place-items: center; font-size: min(28vw, 50dvh); font-weight: 600; font-variant-numeric: tabular-nums; opacity: 0; }
-#standby.plain time { opacity: 1; }
-.under { position: absolute; left: var(--side, 10vw); right: var(--side, 10vw); top: var(--under, 78dvh); }
-#clock .under { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 24px; margin-top: 5dvh; font-size: clamp(17px, 1.9vw, 27px); font-weight: 500; letter-spacing: -0.01em; color: rgb(255 255 255 / 0.7); font-variant-numeric: tabular-nums; }
-#timer .under { margin-top: 6dvh; }
-#timer-line { height: 3px; border-radius: 3px; background: rgb(255 255 255 / 0.1); }
-#timer-line i { display: block; height: 100%; border-radius: 3px; background: rgb(255 255 255 / 0.85); box-shadow: 0 0 14px rgb(255 255 255 / 0.5); }
-.timer-row { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 4.5dvh; }
-.round { width: 52px; height: 52px; flex: none; border-radius: 50%; display: grid; place-items: center; color: rgb(255 255 255 / 0.9); background: rgb(28 28 34 / 0.45); border: 1px solid rgb(255 255 255 / 0.12); box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.16); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
-.round.big { width: 72px; height: 72px; }
+.timer-row { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 18px; }
+.round { width: 52px; height: 52px; flex: none; border-radius: 50%; display: grid; place-items: center; color: rgb(255 255 255 / 0.92); background: rgb(255 255 255 / 0.1); box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.2); }
+.round.big { width: 68px; height: 68px; }
 .round.big svg { width: 28px; height: 28px; }
 .round:disabled { opacity: 0.35; }
-.standby-bar { position: absolute; z-index: 2; inset: calc(22px + env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) auto max(24px, env(safe-area-inset-left)); display: flex; justify-content: space-between; }
-#pictures:not([hidden]) { position: absolute; left: 0; top: 64px; max-width: 100%; display: flex; gap: 10px; padding: 12px; border-radius: 28px; overflow-x: auto; scrollbar-width: none; background: rgb(18 18 22 / 0.62); border: 1px solid rgb(255 255 255 / 0.1); box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.12); -webkit-backdrop-filter: blur(28px); backdrop-filter: blur(28px); }
-#pictures button { flex: 0 0 132px; display: grid; gap: 8px; font-size: 13px; font-weight: 500; text-align: left; color: rgb(255 255 255 / 0.7); }
-#pictures span { padding: 0 4px; }
-#pictures canvas { width: 132px; height: 84px; object-fit: cover; border-radius: 16px; background: #000; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1); }
+#standby-close, #standby-picture { position: absolute; z-index: 2; top: calc(22px + env(safe-area-inset-top)); right: max(24px, env(safe-area-inset-right)); background: rgb(20 20 24 / 0.5); }
+#standby-picture { right: auto; left: max(24px, env(safe-area-inset-left)); }
+#pictures { position: absolute; z-index: 2; left: max(24px, env(safe-area-inset-left)); top: calc(86px + env(safe-area-inset-top)); display: grid; grid-template-columns: repeat(3, 132px); gap: 12px; padding: 14px; border-radius: 30px; background: rgb(16 16 20 / 0.72); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1); -webkit-backdrop-filter: blur(28px); backdrop-filter: blur(28px); }
+#pictures[hidden] { display: none; }
+#pictures button { display: grid; gap: 7px; font-size: 13px; font-weight: 500; text-align: left; color: rgb(255 255 255 / 0.72); }
+#pictures i { height: 84px; border-radius: 16px; background: #000 url("/pictures.webp") calc(var(--n, 0) * 20%) 0 / 600% 100%; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12); }
 #pictures [aria-pressed="true"] { color: #fff; }
-#pictures [aria-pressed="true"] canvas { box-shadow: 0 0 0 2px #fff; }
-#song { flex: 0 0 100%; display: flex; align-items: center; gap: 18px; margin-top: 3dvh; min-width: 0; }
+#pictures [aria-pressed="true"] i { box-shadow: 0 0 0 2px #fff; }
+#song { display: flex; align-items: center; gap: 18px; }
 #song[hidden] { display: none; }
 /* Spotify's rules: the whole cover, hardly rounded, nothing on top of it, its sign beside it and a way back to it. */
 #song-cover { flex: none; }
-#song-cover img { display: block; width: clamp(68px, 13dvh, 112px); aspect-ratio: 1; object-fit: contain; border-radius: 6px; box-shadow: 0 10px 34px rgb(0 0 0 / 0.5); }
-#song-words { flex: 1; min-width: 0; }
-#song-title { font-size: clamp(18px, 2vw, 27px); font-weight: 600; letter-spacing: -0.02em; color: rgb(255 255 255 / 0.92); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#song-words p:nth-child(2) { display: flex; align-items: center; gap: 9px; margin-top: 4px; font-size: clamp(15px, 1.4vw, 19px); }
-#song-artist { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#song-cover img { display: block; width: 148px; aspect-ratio: 1; object-fit: contain; border-radius: 8px; box-shadow: 0 10px 30px rgb(0 0 0 / 0.4); }
+#song-words { flex: 1; min-width: 0; text-align: center; }
+#song-words p { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; letter-spacing: -0.01em; }
+#song-title, #song-artist { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#song-words #song-title { display: block; margin-bottom: 2px; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; color: #fff; }
 .spotify { flex: none; width: 21px; height: 21px; fill: rgb(255 255 255 / 0.85); stroke: none; }
-#song-line { height: 2px; max-width: 420px; margin-top: 12px; border-radius: 2px; background: rgb(255 255 255 / 0.14); }
-#song-line i { display: block; height: 100%; border-radius: 2px; background: rgb(255 255 255 / 0.8); }
-#song-buttons { flex: none; display: flex; align-items: center; gap: 12px; }
-#song-buttons .big { width: 64px; height: 64px; }
-#song-buttons svg { fill: currentColor; }
-@media (max-width: 639px) {
-  #song { flex-wrap: wrap; gap: 12px 14px; }
-  #song-cover img { width: 64px; }
-  #song-buttons { flex: 0 0 100%; justify-content: center; }
-  #song-buttons .big { width: 56px; height: 56px; }
-}
-#standby-dots { position: absolute; z-index: 2; left: 50%; bottom: calc(6px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; }
-#standby-dots button { width: 44px; height: 44px; margin: 0 -12px; display: grid; place-items: center; }
-#standby-dots button::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: rgb(255 255 255 / 0.3); }
-#standby-dots [aria-current]::before { background: #fff; }
-.controls { transition: opacity 900ms; }
-.resting { cursor: none; }
-.resting .controls { opacity: 0; pointer-events: none; }
-.to-standby { position: absolute; right: 16px; top: 16px; z-index: 3; }
-.to-standby svg { width: 18px; height: 18px; }
-
-/* ---------- Dynamic Island: starts exactly as big as the real one, so it seems to grow ---------- */
-#island { --out: cubic-bezier(0.3, 0, 0.1, 1); position: fixed; z-index: 60; left: 50%; top: var(--top, 14px); width: 125px; height: 37px; translate: -50% 0; border-radius: 44px; overflow: clip; overflow-clip-margin: 80px; background: #000; color: #fff; text-align: center; visibility: hidden; pointer-events: none; transition: width 420ms var(--out), height 420ms var(--out), box-shadow 420ms, visibility 0s 420ms; }
-#island[data-at] { --out: cubic-bezier(0.2, 1.25, 0.4, 1); visibility: visible; transition-duration: 560ms, 560ms, 700ms, 0s; transition-delay: 0s; }
-@supports (transition-timing-function: linear(0, 1)) {
-  #island[data-at] { --out: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.104 24%, 1.11, 1.099 30.8%, 1.02 41.4%, 0.99 48.8%, 0.987 54.6%, 1); transition-duration: 760ms, 760ms, 700ms, 0s; }
-}
-#island[data-at="small"] { width: 214px; }
-#island[data-at="big"] { width: min(372px, calc(100vw - 24px)); height: 118px; box-shadow: -34px 12px 70px -18px var(--stand), 34px 12px 70px -18px var(--strip); }
-#island i { --c: var(--stand); position: absolute; border-radius: 9px; background: #fff; opacity: 0; transition: inherit; transition-property: inset, width, height, opacity, box-shadow; }
-#island i.Strip { --c: var(--strip); }
-#island i.Stand { left: 20px; top: 10px; width: 4px; height: 17px; }
-#island i.Strip { right: 16px; top: 17px; width: 19px; height: 4px; }
-#island[data-at="small"] i { opacity: 0.35; animation: waiting 700ms ease-in-out infinite alternate; }
-#island[data-at="big"] i { opacity: 1; box-shadow: 0 0 5px var(--c), 0 0 16px var(--c), 0 0 34px var(--c); animation: strike 620ms 120ms backwards; }
-#island[data-at="big"] i.Stand { left: 32px; top: 22px; height: 74px; }
-#island[data-at="big"] i.Strip { right: 26px; top: 57px; width: 62px; }
-#island i.fx { background: linear-gradient(var(--along, to bottom), var(--rainbow)); }
-#island i.fx.Strip { --along: to right; }
-#island[data-at] i.dark { background: #3a3a40; box-shadow: none; animation: none; }
-#island p { position: absolute; left: 92px; right: 92px; top: 46px; opacity: 0; scale: 0.9; filter: blur(6px); transition: opacity 200ms, scale 420ms, filter 200ms; }
-#island[data-at="big"] p { opacity: 1; scale: 1; filter: none; transition: opacity 320ms 160ms, scale 520ms 100ms var(--out), filter 320ms 160ms; }
-#island b { display: block; font-size: 21px; font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; white-space: nowrap; }
-#island p span { font-size: 14px; color: rgb(255 255 255 / 0.62); white-space: nowrap; }
-@keyframes waiting { to { opacity: 0.9; } }
-@keyframes strike { 0%, 30% { opacity: 0.15; box-shadow: none; } 38%, 48% { opacity: 1; } 55%, 64% { opacity: 0.3; } }
-
+#song-buttons { display: flex; justify-content: center; gap: 10px; margin: 4px 0; }
+#song-buttons button { width: 56px; height: 52px; display: grid; place-items: center; color: #fff; }
+#song-buttons svg { width: 30px; height: 30px; fill: currentColor; }
+#song-buttons [data-song="play"] svg, #song-buttons [data-song="pause"] svg { width: 38px; height: 38px; }
 @media (hover: hover) {
   .icon-button:hover, .views button:hover { color: var(--ink); }
   .edge:hover, .step:not(.pill-on):hover { background: var(--track); }

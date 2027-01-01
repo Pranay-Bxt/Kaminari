@@ -2,17 +2,20 @@
 // The laptop asks Spotify. Where there is no laptop, or Spotify is not connected, nothing is shown.
 
 const song = (() => {
-const row = $("#song"), box = $("#standby");
+const row = $("#song");
 let running = false, next, now = null, got = 0;
 
 const place = () => (now.playing ? Math.min(now.long, now.at + performance.now() - got) : now.at);
+const clockOf = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
 function line() {
-  if (now?.title) $("#song-line i").style.width = `${(100 * place()) / (now.long || 1)}%`;
+  if (!now?.title) return;
+  $("#song-line i").style.width = `${(100 * place()) / (now.long || 1)}%`;
+  $("#song-at").textContent = clockOf(place());
+  $("#song-left").textContent = `-${clockOf(now.long - place())}`;
 }
 function put() {
   const on = !!now?.connected;
   row.hidden = !on;
-  box.classList.toggle("with-song", on); // the time makes room
   if (!on) return;
   const title = now.title ?? "Nothing is playing", artist = now.title ? now.artist : now.trouble ?? "Start a song in Spotify on any device";
   if ($("#song-title").textContent !== title && !still.matches) $("#song-words").animate({ opacity: [0, 1] }, 600);
@@ -26,7 +29,7 @@ function put() {
   main.dataset.song = now.playing ? "pause" : "play";
   main.setAttribute("aria-label", now.playing ? "Pause" : "Play");
   $("use", main).setAttribute("href", now.playing ? "#i-pause" : "#i-play");
-  $("#song-line").hidden = !now.title;
+  $("#song-place").hidden = !now.title;
   line();
 }
 async function look() {
