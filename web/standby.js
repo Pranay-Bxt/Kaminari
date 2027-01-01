@@ -59,11 +59,11 @@ function timeNow() {
   const [a, b] = (on === "clock" ? clockText() : timerText()).split(":"), even = on === "timer" ? 58 : 0;
   const upright = on === "clock" && wide < 0.85; // two rows use a tall screen better
   const line = upright ? "00" : `${a}:${b}`, room = wideOf(line, even);
-  const high = Math.min((1.6 * wide * 100) / room, upright ? 0.66 : on === "clock" ? (music ? 0.9 : 1.06) : 0.86), k = high / 100;
+  const high = Math.min((1.6 * wide * 100) / room, upright ? (!music ? 0.66 : wide < 0.6 ? 0.48 : 0.6) : on === "clock" ? (music ? 0.9 : 1.06) : 0.86), k = high / 100;
   const middle = on === "timer" ? 0.22 : music ? 0.24 : 0.08, left = (-room * k) / 2;
   let pieces, top = middle + high / 2;
   if (upright) {
-    top = 0.1 + high * 1.1;
+    top = (music ? 0.2 : 0.1) + high * 1.1;
     pieces = [layTubes(a, (-wideOf(a) * k) / 2, top, high), layTubes(b, (-wideOf(b) * k) / 2, top - high * 1.2, high)];
   } else {
     const first = layTubes(`${a}:`, left, top, high, even);
