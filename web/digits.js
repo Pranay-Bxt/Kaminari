@@ -12,3 +12,28 @@ const DIGITS = {
   9: [56, "M13 100C38 76 56 54 56 29A28 29 0 1 0 49 47"],
   ":": [0, "M0 31L0 31.5M0 69L0 69.5"],
 };
+const GAP = 24; // between two numbers
+const bent = {};
+/** The tube of one number as short straight pieces: [x1, y1, x2, y2, ...]. */
+function piecesOf(digit) {
+  if (bent[digit]) return bent[digit];
+  const pieces = [];
+  for (const part of DIGITS[digit][1].split(/(?=M)/)) {
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", part);
+    const length = path.getTotalLength(), count = Math.ceil(length / 2);
+    let from = path.getPointAtLength(0), before = from, way = null;
+    for (let i = 1; i <= count; i++) {
+      const at = path.getPointAtLength((length * i) / count), turn = Math.atan2(at.y - before.y, at.x - before.x);
+      if (way !== null && Math.abs(Math.atan2(Math.sin(turn - way), Math.cos(turn - way))) > 0.17) {
+        pieces.push(from.x, from.y, before.x, before.y);
+        from = before;
+        way = turn;
+      }
+      way ??= turn;
+      before = at;
+    }
+    pieces.push(from.x, from.y, before.x, before.y);
+  }
+  return (bent[digit] = pieces);
+}
