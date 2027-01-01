@@ -1,0 +1,30 @@
+// The few things Micro Slats needs from the ogl library, with the same names: full-screen passes and targets to draw them into.
+
+const SET = { 0x1404: "1i", 0x1406: "1f", 0x8b50: "2fv", 0x8b51: "3fv", 0x8b52: "4fv", 0x8b5e: "sampler" };
+
+export class Renderer {
+  constructor() {
+    this.gl = document.createElement("canvas").getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false });
+    this.isWebgl2 = !!this.gl;
+    this.dpr = 1;
+  }
+  setSize(width, height) {
+    Object.assign(this.gl.canvas, { width: Math.round(width * this.dpr), height: Math.round(height * this.dpr) });
+  }
+  render({ scene: { program }, target, clear = true }) {
+    const { gl } = this;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, target?.buffer ?? null);
+    gl.viewport(0, 0, target?.width ?? gl.canvas.width, target?.height ?? gl.canvas.height);
+    if (clear) gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.useProgram(program.program);
+    let unit = 0;
+    for (const { name, type, at } of program.active) {
+      const { value } = program.uniforms[name];
+      if (SET[type] !== "sampler") { gl[`uniform${SET[type]}`](at, value); continue; }
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, value.texture);
+      gl.uniform1i(at, unit++);
+    }
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+}
