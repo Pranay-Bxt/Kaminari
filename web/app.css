@@ -203,6 +203,12 @@ html::before, body::before, body::after { content: none; }
 #song-buttons { flex: none; display: flex; align-items: center; gap: 12px; }
 #song-buttons .big { width: 64px; height: 64px; }
 #song-buttons svg { fill: currentColor; }
+@media (max-width: 639px) {
+  #song { flex-wrap: wrap; gap: 12px 14px; }
+  #song-cover img { width: 64px; }
+  #song-buttons { flex: 0 0 100%; justify-content: center; }
+  #song-buttons .big { width: 56px; height: 56px; }
+}
 #standby-dots { position: absolute; z-index: 2; left: 50%; bottom: calc(6px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; }
 #standby-dots button { width: 44px; height: 44px; margin: 0 -12px; display: grid; place-items: center; }
 #standby-dots button::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: rgb(255 255 255 / 0.3); }
