@@ -142,5 +142,63 @@ function tellTime() {
   for (const part of $$(".wanders", box)) part.style.transform = `translate(${Math.random() * 28 - 14}px, ${Math.random() * 28 - 14}px)`;
 }
 
+// ---------- Timer ----------
+
+const MINUTE = 60000, go_ = $("#timer-go");
+let timer = { length: 25 * MINUTE, left: 25 * MINUTE, end: null }, sound = null;
+try { timer = { ...timer, ...JSON.parse(localStorage.getItem("timer")) }; } catch {}
+if (timer.end && timer.end < Date.now()) timer = { ...timer, left: timer.length, end: null }; // ran out while the page was closed
+
+const leftNow = () => (timer.end ? Math.max(0, timer.end - Date.now()) : timer.left);
+function keepTimer(change) {
+  Object.assign(timer, change);
+  try { localStorage.setItem("timer", JSON.stringify(timer)); } catch {}
+  showTimer();
+}
+function showTimer() {
+  const seconds = Math.ceil(leftNow() / 1000), running = !!timer.end;
+  const text = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  $("#timer time").textContent = text;
+  $("#clock .left").textContent = running ? `${text} left` : "";
+  $("use", go_).setAttribute("href", running ? "#i-pause" : "#i-play");
+  go_.setAttribute("aria-label", `${running ? "Pause" : "Start"} the timer`);
+  $("#timer-line i").style.width = `${100 * (1 - leftNow() / timer.length)}%`;
+  for (const b of $$("[data-minutes]", box)) b.disabled = running;
+}
+function chime() {
+  if (!sound) return; // started before the page was reloaded: browsers stay silent until the next tap
+  sound.resume();
+  [523.25, 659.25, 783.99].forEach((pitch, i) => {
+    const tone = sound.createOscillator(), loud = sound.createGain(), at = sound.currentTime + i * 0.35;
+    tone.frequency.value = pitch;
+    loud.gain.setValueAtTime(0, at);
+    loud.gain.linearRampToValueAtTime(0.16, at + 0.04);
+    loud.gain.exponentialRampToValueAtTime(0.0001, at + 2.2);
+    tone.connect(loud).connect(sound.destination);
+    tone.start(at);
+    tone.stop(at + 2.3);
+  });
+}
+function tickTimer() {
+  if (!timer.end) return;
+  if (leftNow() > 0) return showTimer();
+  keepTimer({ left: timer.length, end: null });
+  chime();
+  toast("Time's up", false, true);
+  setTimeout(() => $("#toast").classList.remove("up"), 15000);
+}
+go_.onclick = () => {
+  sound ??= new (window.AudioContext ?? window.webkitAudioContext)(); // only a tap may switch sound on
+  timer.end ? keepTimer({ left: leftNow(), end: null }) : keepTimer({ end: Date.now() + timer.left });
+};
+for (const b of $$("[data-minutes]", box)) {
+  b.onclick = () => {
+    const length = Math.min(180, Math.max(5, Math.round(timer.length / MINUTE) + +b.dataset.minutes)) * MINUTE;
+    keepTimer({ length, left: length });
+  };
+}
+$("#timer-reset").onclick = () => keepTimer({ left: timer.length, end: null });
+showTimer();
+
 return start;
 })();
