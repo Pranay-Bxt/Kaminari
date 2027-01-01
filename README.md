@@ -98,6 +98,15 @@ The screen only stays on at an **https address** (Tailscale can give you one) or
 
 To add a picture of your own, write a `scene` in `web/scenes.js`, give it two colours in `OWN` in `web/standby.js`, and add a button for it in `web/index.html`.
 
+### Spotify in standby
+
+Standby can show the song that is playing, on any of your devices, with back, play and next. It needs Spotify Premium and a free app of your own on Spotify's developer page:
+
+1. Click the sliders icon in Kaminari, then **Spotify**. Everything below is on that screen.
+2. Open Spotify's developer page and choose **Create app**. Any name and description will do. Paste the **Redirect URI** that Kaminari shows, and tick **Web API**.
+3. Copy the app's **Client ID** into Kaminari and click **Sign in with Spotify**.
+4. Allow it on Spotify's page, in a browser on the laptop itself.
+
 ## Google Assistant
 
 Google cannot see remotes that were added with DIY, and it will not open a link on your own Wi-Fi. The way around it is [Sinric Pro](https://sinric.pro/), a service that shows home-made devices to Google Home. It is free for three devices, and this needs one.
