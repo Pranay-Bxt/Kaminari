@@ -49,5 +49,23 @@ async function look() {
   clearTimeout(next);
   next = setTimeout(look, wait);
 }
+for (const b of $$("[data-song]", row)) {
+  b.onclick = async () => {
+    const what = b.dataset.song;
+    if (now?.title && (what === "play" || what === "pause")) { // show it at once, Spotify follows
+      now = { ...now, at: place(), playing: what === "play" };
+      got = performance.now();
+      put();
+    }
+    try {
+      const r = await fetch(`/song/${what}`, { method: "POST" });
+      if (!r.ok) toast(await r.text(), true);
+    } catch {
+      toast(noAnswer(), true);
+    }
+    clearTimeout(next);
+    next = setTimeout(look, 500); // it takes Spotify a moment to change songs
+  };
+}
 return {};
 })();
