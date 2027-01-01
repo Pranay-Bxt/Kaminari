@@ -87,10 +87,10 @@ For a tablet or phone that stays on your desk. Press **Standby** in the Looks vi
 
 - **Swipe** sideways for the timer. It chimes when it ends, and the clock shows how long is left.
 - **Touch the screen** to bring back the buttons. They fade after a few seconds.
-- **The picture button** in the top left corner changes the background. **Match my lights** follows your looks, even when you change them by voice.
+- **The picture button** in the top left corner changes the background: ember smoke, city rain, deep water or a northern lake. **Match my lights** follows your looks, even when you change them by voice.
 - **To close it,** press the cross, Escape or the back gesture.
 
-The screen only stays on at an **https address** (Tailscale can give you one) or on the device itself. Browsers do not allow it on plain `http://` addresses. Keep the tablet plugged in. The pictures are dark and the clock moves a little every minute, to be kind to the screen.
+The screen only stays on at an **https address** (Tailscale can give you one) or on the device itself. Browsers do not allow it on plain `http://` addresses. Keep the tablet plugged in. The pictures are dark and everything moves a little every minute, to be kind to the screen.
 
 To add a picture of your own, write a `scene` in `web/scenes.js`, give it two colours in `OWN` in `web/standby.js`, and add a button for it in `web/index.html`.
 
