@@ -364,7 +364,7 @@ function start() {
   $("#standby-close").focus({ preventScroll: true });
   document.documentElement.requestFullscreen?.({ navigationUI: "hide" }).catch(() => {}); // iPhones have no full screen for pages
   fade = 0;
-  scene = colours = null;
+  scene = colours = written = null;
   screens.scrollLeft = 0;
   play();
   tellTime();
