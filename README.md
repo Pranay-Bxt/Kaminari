@@ -81,7 +81,7 @@ Copy it again after you add looks. The phone and the laptop each remember whethe
 
 ## Standby
 
-For a tablet or phone that stays on your desk. Press **Standby** in the Looks view for a full-screen clock over a slow moving picture.
+For a tablet or phone that stays on your desk. Press **Standby** in the Looks view, and the time is written in light: the hours in your stand's colour, the minutes in your strip's.
 
 - **Swipe** sideways for the timer. It chimes when it ends, and the clock shows how long is left.
 - **Touch the screen** to bring back the buttons. They fade after a few seconds.
