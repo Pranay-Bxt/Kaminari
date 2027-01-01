@@ -13,3 +13,4 @@ export function soon(draw) {
   return wait;
 }
 export const never = (wait) => { if (wait) cancelAnimationFrame(wait.id); };
+export const calmRatio = () => Math.min(devicePixelRatio || 1, 1.5);
