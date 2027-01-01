@@ -363,6 +363,14 @@ def test_spotify():
         assert (now["title"], now["artist"], now["cover"], now["playing"]) == ("Nights", "A, B", "mid", True), now
         assert song()["at"] >= now["at"] and told["asked"] == 1, "two screens, one question to Spotify"
         assert "r1" not in get("/song")[1] + get("/state")[1], "the permission never leaves the laptop"
+
+        for method, origin in (("GET", here), ("POST", None), ("POST", "https://elsewhere.example")):
+            assert get("/song/next", method, origin)[0] == 403
+        assert not told["pressed"], "other web pages press nothing"
+        told["pass"] = "gone"  # the pass stops early: a new one is fetched, and the newer permission is kept
+        assert get("/song/next", "POST", here)[0] == 200 and told["pressed"] == [("POST", "/next")]
+        assert spotify.kept()["refresh"] == "r2"
+        assert get("/song/play", "POST", here)[0] == 200 and told["pressed"][-1] == ("PUT", "/play")
     print("spotify ok")
 
 
