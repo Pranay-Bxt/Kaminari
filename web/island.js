@@ -31,5 +31,14 @@ const wordsOf = (now) => {
   const [a, b] = LAMPS.map((lamp) => wordOf(now[lamp]));
   return a === b ? `Both lights ${a === "Effect" ? "on an effect" : a.toLowerCase()}` : `${a} and ${b.toLowerCase()}`;
 };
+/** While a look is on its way: the island widens and its two lights wait. */
+function wait(name) {
+  clearTimeout(closing);
+  const after = replay([name]);
+  LAMPS.forEach((lamp) => light(lamp, after[lamp]));
+  $("b", el).textContent = name;
+  $("span", el).textContent = wordsOf(after);
+  el.dataset.at = "small";
+}
 return { there, wait, show, close };
 })();
