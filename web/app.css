@@ -217,7 +217,10 @@ html::before, body::before, body::after { content: none; }
 #island i.fx { background: linear-gradient(var(--along, to bottom), var(--rainbow)); }
 #island i.fx.Strip { --along: to right; }
 #island[data-at] i.dark { background: #3a3a40; box-shadow: none; animation: none; }
+#island p { position: absolute; left: 92px; right: 92px; top: 46px; opacity: 0; scale: 0.9; filter: blur(6px); transition: opacity 200ms, scale 420ms, filter 200ms; }
 #island[data-at="big"] p { opacity: 1; scale: 1; filter: none; transition: opacity 320ms 160ms, scale 520ms 100ms var(--out), filter 320ms 160ms; }
+#island b { display: block; font-size: 21px; font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; white-space: nowrap; }
+#island p span { font-size: 14px; color: rgb(255 255 255 / 0.62); white-space: nowrap; }
 
 @media (hover: hover) {
   .icon-button:hover, .views button:hover { color: var(--ink); }
