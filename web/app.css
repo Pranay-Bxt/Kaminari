@@ -198,6 +198,9 @@ html::before, body::before, body::after { content: none; }
 #song-words p:nth-child(2) { display: flex; align-items: center; gap: 9px; margin-top: 4px; font-size: clamp(15px, 1.4vw, 19px); }
 #song-artist { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .spotify { flex: none; width: 21px; height: 21px; fill: rgb(255 255 255 / 0.85); stroke: none; }
+#song-buttons { flex: none; display: flex; align-items: center; gap: 12px; }
+#song-buttons .big { width: 64px; height: 64px; }
+#song-buttons svg { fill: currentColor; }
 #standby-dots { position: absolute; z-index: 2; left: 50%; bottom: calc(6px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; }
 #standby-dots button { width: 44px; height: 44px; margin: 0 -12px; display: grid; place-items: center; }
 #standby-dots button::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: rgb(255 255 255 / 0.3); }
