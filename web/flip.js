@@ -14,4 +14,16 @@ function flip(element, text, { all = true, duration = 800 } = {}) {
       return cube;
     }));
   }
+  [...text].forEach((letter, i) => {
+    const cube = element.children[i], [front, below] = $$("b", cube), before = old.length === text.length ? old[i] : "";
+    front.textContent = before;
+    below.textContent = letter;
+    $(".size", cube).textContent = letter === ":" ? ":" : "0"; // every number is equally wide, so nothing jumps
+    if (still.matches || (!all && before === letter)) return;
+    cube.getAnimations().forEach((a) => a.cancel());
+    const delay = Math.sin(((i / text.length) * Math.PI) / 2) * duration * 0.7;
+    cube.animate({ transform: ["translateZ(-0.6em) rotateX(0deg)", "translateZ(-0.6em) rotateX(90deg)"] }, { ...FLIP, duration, delay });
+    front.animate({ opacity: [1, 0] }, { ...FLIP, duration, delay });
+    below.animate({ opacity: [0, 1] }, { ...FLIP, duration, delay });
+  });
 }
