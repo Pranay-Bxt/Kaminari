@@ -134,24 +134,32 @@ vec3 scene(vec2 p) {
   return c + tubes(p + sway, 0.35 + 0.7 * clouds(p * 1.6 + t * 0.6));
 }`;
 
-// Northern Lights: curtains of light over dark hills. Both lamps show an effect here, so it has colours of its own.
+// Northern Lights: curtains of light over a lake. Both lamps show an effect here, so it has colours of its own.
 SCENES.aurora = `
-vec3 scene(vec2 p) {
-  float t = uTime * 0.045;
-  vec3 c = mix(vec3(0.012, 0.03, 0.055), vec3(0.004, 0.006, 0.02), smoothstep(-0.8, 0.9, p.y));
-  vec2 g = p * 26.0, id = floor(g);
-  float h = hash(id);
-  c += step(0.9, h) * smoothstep(0.09, 0.0, length(g - id - 0.3 - 0.4 * hash(id + 2.0))) * (0.5 + 0.4 * sin(uTime * (0.3 + h) + h * 90.0));
+vec3 sky(vec2 p) {
+  float t = uTime * 0.04;
+  vec3 c = mix(vec3(0.006, 0.02, 0.035), vec3(0.002, 0.003, 0.012), smoothstep(-0.6, 0.9, p.y));
   for (int i = 0; i < 3; i++) {
-    float n = float(i), x = p.x * (0.8 + 0.15 * n) + n * 3.7;
-    float foot = -0.34 + 0.24 * n + 0.75 * (clouds(vec2(x * 0.8 + t * (0.7 + 0.2 * n), t * 0.5 + n * 9.0)) - 0.47);
-    float up = p.y - foot;
-    float folds = 0.45 + 0.55 * noise(vec2(x * 11.0 + 5.0 * noise(vec2(x * 1.5, t * 2.0)), t * 3.0 + n));
-    float come = smoothstep(0.25, 0.75, noise(vec2(x * 0.9 - t * 1.4, n * 5.0 + t)));
-    float glow = smoothstep(-0.05, 0.07, up) * exp(-max(up, 0.0) * (2.1 + 0.5 * n)) * folds * come;
-    vec3 tint = mix(mix(vec3(0.12, 1.0, 0.5), vec3(0.08, 0.75, 0.95), n * 0.45), vec3(0.62, 0.22, 1.0), smoothstep(0.08, 0.75, up));
-    c += tint * glow * (1.05 - 0.22 * n);
+    float n = float(i), x = p.x * (0.7 + 0.15 * n) + n * 3.7;
+    float foot = -0.3 + 0.27 * n + 0.8 * (clouds(vec2(x * 0.75 + t * (0.7 + 0.2 * n), t * 0.5 + n * 9.0)) - 0.47), up = p.y - foot;
+    float folds = 0.35 + 0.65 * noise(vec2(x * 13.0 + 6.0 * noise(vec2(x * 1.5, t * 2.0)), t * 3.0 + n));
+    float come = smoothstep(0.25, 0.8, noise(vec2(x * 0.9 - t * 1.4, n * 5.0 + t)));
+    float glow = smoothstep(-0.06, 0.09, up) * exp(-max(up, 0.0) * (2.0 + 0.5 * n)) * folds * come;
+    vec3 tint = mix(mix(vec3(0.1, 0.95, 0.5), vec3(0.06, 0.65, 0.9), n * 0.45), vec3(0.6, 0.2, 1.0), smoothstep(0.08, 0.75, up));
+    c += tint * glow * (0.55 - 0.12 * n);
   }
-  float hills = -0.66 + 0.34 * clouds(vec2(p.x * 1.3, 4.0)) + 0.03 * noise(vec2(p.x * 11.0, 1.0));
-  return mix(c, vec3(0.003, 0.007, 0.012), smoothstep(0.012, -0.004, p.y - hills));
+  return c;
+}
+vec3 scene(vec2 p) {
+  float shore = uSize.x < uSize.y ? -0.8 : -0.62, hills = shore + 0.02 + 0.3 * pow(clouds(vec2(p.x * 1.2, 4.0)), 2.0) + 0.02 * noise(vec2(p.x * 13.0, 1.0));
+  if (p.y < shore) { // the lake holds the sky and the time upside down
+    float deep = shore - p.y;
+    vec2 m = vec2(p.x + (0.012 + 0.07 * deep) * (noise(vec2(p.x * 2.5 + uTime * 0.1, p.y * 26.0 + uTime * 0.45)) - 0.5), shore + deep * 1.25);
+    return (sky(m) * 0.55 + tubes(m, 0.25) * 0.28) * exp(-deep * 1.2);
+  }
+  vec2 g = p * 24.0, id = floor(g);
+  float h = hash(id), far = length(g - id - 0.3 - 0.4 * vec2(hash(id + 2.0), hash(id + 5.0)));
+  vec3 c = sky(p) + step(0.9, h) * exp(-far * far * 220.0) * (0.3 + 0.25 * sin(uTime * (0.3 + h) + h * 90.0));
+  c = mix(c, vec3(0.001, 0.003, 0.006), smoothstep(0.01, -0.003, p.y - hills));
+  return c + tubes(p, 0.3);
 }`;
