@@ -25,5 +25,15 @@ function mapOf(w, h, round) {
   pen.putImageData(map, 0, 0);
   return canvas.toDataURL();
 }
-return mapOf;
+let made = 0;
+return function (box) {
+  if (!able) return;
+  const id = `liquid-${++made}`;
+  document.body.insertAdjacentHTML("beforeend", `<svg width="0" height="0" style="position:fixed" aria-hidden="true">
+    <filter id="${id}" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feImage x="0" y="0" preserveAspectRatio="none" result="map"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="5"/>
+      <feDisplacementMap in2="map" scale="${2 * BEND}" xChannelSelector="R" yChannelSelector="G"/>
+    </filter></svg>`);
+};
 })();
