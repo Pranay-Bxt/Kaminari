@@ -224,5 +224,40 @@ dots.forEach((b, i) => { b.onclick = () => screens.scrollTo({ left: i * screens.
 screens.addEventListener("scroll", markScreen, { passive: true });
 markScreen();
 
+// ---------- Opening and closing ----------
+
+function start() {
+  if (open) return;
+  open = true;
+  box.hidden = false;
+  $("#root").inert = true;
+  document.documentElement.dataset.standby = ""; // the page's own background pauses
+  $("#standby-close").focus({ preventScroll: true });
+  document.documentElement.requestFullscreen?.({ navigationUI: "hide" }).catch(() => {}); // iPhones have no full screen for pages
+  fade = 0;
+  scene = colours = null;
+  screens.scrollLeft = 0;
+  play();
+  tellTime();
+  wakeControls();
+  stayAwake();
+}
+function stop() {
+  if (!open) return;
+  open = false;
+  box.hidden = true;
+  $("#root").inert = false;
+  delete document.documentElement.dataset.standby;
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  lock?.release();
+  lock = null;
+}
+$("#standby-close").onclick = stop;
+addEventListener("keydown", (e) => { if (e.key === "Escape" && open) stop(); });
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) stop(); }); // the back gesture
+document.addEventListener("visibilitychange", () => { if (open && !document.hidden) { play(); stayAwake(); } });
+setInterval(() => { tickTimer(); if (open) tellTime(); }, 500);
+setInterval(() => { if (open && !document.hidden) refresh(); }, 5000); // the look may be changed by voice or a sticker
+
 return start;
 })();
