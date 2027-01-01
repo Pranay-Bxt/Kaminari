@@ -41,3 +41,17 @@ def keep(data):
     part = KEPT.with_suffix(".part")
     part.write_text(json.dumps(data), encoding="utf-8")
     part.replace(KEPT)
+
+
+def connected():
+    return bool(kept().get("refresh"))
+
+
+def forget():
+    """Signs out here but remembers the Client ID, so signing in again is one click."""
+    global status
+    with lock:
+        keep({"client": kept().get("client", "")})
+        access.update(token=None, until=0)
+        seen.update(at=0, song=None)
+        status = ""
