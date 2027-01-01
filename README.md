@@ -94,6 +94,8 @@ For a tablet or phone that stays on your desk. Press **Standby** in the Looks vi
 - **Touch the screen** to bring back the buttons. They fade after a few seconds.
 - **To close it,** press the cross, Escape or the back gesture.
 
+![The six backgrounds](docs/standby-backgrounds.jpg)
+
 The screen only stays on at an **https address** (Tailscale can give you one) or on the device itself. Browsers do not allow it on plain `http://` addresses. Keep the tablet plugged in. The backgrounds draw 30 pictures a second to stay cool, and the clock moves a little every minute, to be kind to the screen.
 
 ### Spotify in standby
