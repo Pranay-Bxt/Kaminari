@@ -1,4 +1,4 @@
-// The moving pictures of background mode. Each one is a small program for the graphics chip that colours every dot.
+// The moving pictures of standby. Each one is a small program for the graphics chip that colours every dot.
 // uA is the stand's colour and uB the strip's, so a picture always matches the lights.
 
 const SCENE_START = `#version 300 es
