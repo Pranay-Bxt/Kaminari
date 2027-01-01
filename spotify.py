@@ -144,3 +144,22 @@ def call(path="", method="GET"):
         quiet_until = time.time() + int(headers.get("Retry-After") or 30)
         raise Refused("Spotify asked for a short break. It comes back by itself.")
     return code, answer
+
+
+def told(answer):
+    """What the page needs to know about the song."""
+    item = answer.get("item")
+    if not item:
+        return {"title": None}
+    album = item.get("album") or item.get("show") or {}
+    covers = item.get("images") or album.get("images") or []
+    big_enough = [c for c in covers if (c.get("width") or 0) >= 300]
+    return {
+        "title": item["name"],
+        "artist": ", ".join(a["name"] for a in item.get("artists", [])) or album.get("name", ""),
+        "cover": (big_enough or covers or [{}])[-1 if big_enough else 0].get("url"),
+        "link": item.get("external_urls", {}).get("spotify"),
+        "playing": bool(answer.get("is_playing")),
+        "at": answer.get("progress_ms") or 0,
+        "long": item.get("duration_ms") or 0,
+    }
