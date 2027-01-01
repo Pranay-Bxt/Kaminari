@@ -283,3 +283,87 @@ def test_voice():
 
 
 test_voice()
+
+
+def test_spotify():
+    """A pretend Spotify talks to the real sign-in, the real buttons and the page's own addresses."""
+    import tempfile
+    import urllib.error
+    import urllib.parse
+    from base64 import urlsafe_b64encode
+    from hashlib import sha256
+    from http.server import BaseHTTPRequestHandler
+    import spotify
+
+    told = {"refresh": "r1", "pass": "p1", "player": 200, "challenge": None, "asked": 0, "pressed": []}
+    track = {"name": "Nights", "artists": [{"name": "A"}, {"name": "B"}], "duration_ms": 200000,
+             "album": {"images": [{"url": "big", "width": 640}, {"url": "mid", "width": 300}, {"url": "tiny", "width": 64}]},
+             "external_urls": {"spotify": "https://open.spotify.com/track/x"}}
+
+    class Pretend(BaseHTTPRequestHandler):
+        def send(self, code, body=None, headers=()):
+            raw = json.dumps(body).encode() if body is not None else b""
+            self.send_response(code)
+            for k, v in (*headers, ("Content-Length", str(len(raw)))):
+                self.send_header(k, v)
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def do_GET(self):
+            body = self.rfile.read(int(self.headers.get("Content-Length") or 0)).decode()
+            if self.path == "/api/token":
+                form = dict(urllib.parse.parse_qsl(body))
+                if form["grant_type"] == "authorization_code":
+                    proof = urlsafe_b64encode(sha256(form["code_verifier"].encode()).digest()).rstrip(b"=").decode()
+                    good = form["code"] == "c1" and proof == told["challenge"] and form["redirect_uri"] == spotify.RETURN
+                else:
+                    good = form["refresh_token"] == told["refresh"]
+                    told["refresh"], told["pass"] = "r2", "p2"  # the old one stops working
+                return self.send(200, {"access_token": told["pass"], "expires_in": 3600, "refresh_token": told["refresh"]}) if good else self.send(400, {"error": "invalid_grant"})
+            if self.headers["Authorization"] != f"Bearer {told['pass']}":
+                return self.send(401)
+            if self.command == "GET":
+                told["asked"] += 1
+                code = told["player"]
+                return self.send(code, {"is_playing": True, "progress_ms": 1000, "item": track} if code == 200 else None, [("Retry-After", "40")] if code == 429 else [])
+            told["pressed"].append((self.command, self.path))
+            self.send(told["player"] if told["player"] >= 400 else 204)
+        do_POST = do_PUT = do_GET
+
+        def log_message(self, *args):
+            pass
+
+    pretend = lights.Server(("127.0.0.1", 0), Pretend)
+    threading.Thread(target=pretend.serve_forever, daemon=True).start()
+    spotify.ACCOUNTS = spotify.PLAYER = f"http://127.0.0.1:{pretend.server_address[1]}"
+    page = lights.Server(("127.0.0.1", 0), lights.Phone)
+    threading.Thread(target=page.serve_forever, daemon=True).start()
+    here = f"http://127.0.0.1:{page.server_address[1]}"
+
+    def get(path, method="GET", origin=None):
+        request = urllib.request.Request(here + path, b"" if method == "POST" else None, {"Origin": origin} if origin else {}, method=method)
+        try:
+            with urllib.request.urlopen(request, timeout=5) as r:
+                return r.status, r.read().decode()
+        except urllib.error.HTTPError as e:
+            return e.code, e.read().decode()
+    song = lambda: json.loads(get("/song")[1])
+
+    with tempfile.TemporaryDirectory() as folder:
+        spotify.KEPT = Path(folder, "data-spotify.json")
+        assert song() == {"connected": False} and get("/callback?code=c1&state=x")[0] == 400
+        sent = urllib.parse.parse_qs(urllib.parse.urlsplit(spotify.begin("c" * 32)).query)
+        told["challenge"] = sent["code_challenge"][0]
+        assert get("/callback?code=c1&state=wrong")[0] == 400 and not spotify.connected(), "a sign-in somebody else started"
+        status, text = get(f"/callback?code=c1&state={sent['state'][0]}")
+        assert status == 200 and spotify.connected(), text
+        assert get(f"/callback?code=c1&state={sent['state'][0]}")[0] == 400, "the same address works only once"
+
+        now = song()
+        assert (now["title"], now["artist"], now["cover"], now["playing"]) == ("Nights", "A, B", "mid", True), now
+        assert song()["at"] >= now["at"] and told["asked"] == 1, "two screens, one question to Spotify"
+        assert "r1" not in get("/song")[1] + get("/state")[1], "the permission never leaves the laptop"
+    print("spotify ok")
+
+
+test_spotify()
