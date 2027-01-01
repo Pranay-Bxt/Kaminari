@@ -52,15 +52,16 @@ void main() {
 `;
 const SCENES = {};
 
-// Slow clouds of both colours, for every look without a picture of its own.
-SCENES.drift = `
+// Smoke in a dark room, lit only by the time.
+SCENES.smoke = `
 vec3 scene(vec2 p) {
-  float t = uTime * 0.03;
-  vec2 q = p * 0.75;
-  vec2 bend = vec2(clouds(q + vec2(t, -t * 0.6)), clouds(q + vec2(5.2 - t * 0.7, 1.3 + t * 0.4)));
-  float f = clouds(q + 2.0 * bend + vec2(t * 0.4, 0.0));
-  vec3 c = mix(uA, uB, smoothstep(0.36, 0.6, bend.x + p.x * 0.07));
-  return c * (0.012 + 1.25 * pow(f, 3.2) + 0.25 * pow(bend.y, 5.0));
+  float t = uTime * 0.035;
+  vec2 q = p * vec2(0.85, 1.15) + vec2(0.0, -t * 0.9);
+  vec2 bend = vec2(clouds(q + vec2(t, 0.0)), clouds(q * 1.1 + vec2(4.3, 1.7 - t)));
+  float f = clouds(q * 1.3 + 2.6 * bend + vec2(t * 0.5, 0.0));
+  float smoke = smoothstep(0.28, 0.74, f) * (0.5 + bend.x);
+  vec3 wall = mix(uA, uB, smoothstep(-1.1, 1.1, p.x)) * 0.02 * (0.4 + smoke);
+  return wall + tubes(p, 0.03 + 0.95 * smoke * smoke + 0.12 * smoke);
 }`;
 
 // Neon Tokyo: blurred city lights through a window in the rain.
