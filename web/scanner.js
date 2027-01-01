@@ -208,7 +208,7 @@ void main() {
   }
   function step(now) {
     raf = 0;
-    if (!at || document.hidden || still.matches) return;
+    if (!at || document.hidden || still.matches || document.documentElement.dataset.standby !== undefined) return;
     const dt = last ? Math.min((now - last) / 1000, 0.05) : 1 / 60;
     last = now;
     clock += dt;
@@ -245,7 +245,7 @@ void main() {
   document.addEventListener("visibilitychange", wake);
   still.addEventListener("change", () => { intro = 1; paper(); });
   addEventListener("resize", size);
-  new MutationObserver(paper).observe(document.documentElement, { attributeFilter: ["data-theme"] });
+  new MutationObserver(paper).observe(document.documentElement, { attributeFilter: ["data-theme", "data-standby"] });
   // iPhones drop the drawing while the app sleeps in the background.
   canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); at = null; });
   canvas.addEventListener("webglcontextrestored", () => { build(); size(); });
