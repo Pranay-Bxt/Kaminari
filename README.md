@@ -184,7 +184,9 @@ The device is its name in Google Home, a dash, and its room, spelled exactly the
 |---|---|
 | `lights.py` | The app: the blaster, mapping, looks and the links |
 | `web/` | The page you see on the laptop and the phone |
-| `web/standby.js`, `web/scenes.js`, `web/digits.js` | Standby, its moving pictures and its light tubes |
+| `web/standby.js`, `web/flip.js`, `web/glass.js` | Standby, its flipping time and its glass boxes |
+| `web/rays.js`, `web/gradient-ascii.js`, `web/flux-lines.js`, `web/micro-slats.js`, `web/light-tunnel.js`, `web/ghost-fibers.js` | The six backgrounds of standby |
+| `web/calm.js`, `web/tiny-gl.js` | What the backgrounds share |
 | `web/island.js` | The Dynamic Island message |
 | `family.py`, `presets.py` | Ready-made buttons and looks |
 | `phone.py`, `copy_to_phone.py` | The iPhone version without a laptop |
