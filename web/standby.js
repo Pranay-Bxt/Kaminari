@@ -107,37 +107,103 @@ function placeWords({ on, left, bottom }) {
 const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false });
 const WHOLE_SCREEN = `#version 300 es
 void main() { gl_Position = vec4(vec2((gl_VertexID << 1) & 2, gl_VertexID & 2) * 2.0 - 1.0, 0.0, 1.0); }`;
-const DOTS = 1.1e6; // shortcut: pictures are drawn at about a million dots and stretched, raise it if they look soft
-let programs = {}, scene = null, fade = 0, clock = 0, last = 0, colours = null, detail = 1, late = 0, next = 0;
+// Measures once per new time how far every place is from the tubes. The pictures only look it up.
+const MEASURE = `#version 300 es
+precision highp float;
+uniform sampler2D uPieces;
+uniform vec2 uSize;
+uniform int uCount, uFirst;
+out vec2 far;
+void main() {
+  vec2 p = (gl_FragCoord.xy * 2.0 - uSize) / uSize.y;
+  far = vec2(9.0);
+  for (int i = 0; i < uCount; i++) {
+    vec4 s = texelFetch(uPieces, ivec2(i, 0), 0);
+    vec2 a = p - s.xy, b = s.zw - s.xy;
+    float d = length(a - b * clamp(dot(a, b) / max(dot(b, b), 1e-9), 0.0, 1.0));
+    if (i < uFirst) far.r = min(far.r, d); else far.g = min(far.g, d);
+  }
+}`;
+const DOTS = 1.5e6; // shortcut: pictures are drawn at about a million and a half dots and stretched, raise it if they look soft
+let programs = {}, field = null, scene = null, fade = 0, clock = 0, last = 0, colours = null, detail = 1, late = 0, next = 0;
+const shift = { x: 0, y: 0, toX: 0, toY: 0 };
+if (!gl || !(gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float"))) box.classList.add("plain"); // then the page's own letters tell the time
 
-function programOf(name) {
+function build(name, source, names) {
   if (programs[name]) return programs[name];
   const program = gl.createProgram();
-  for (const [type, source] of [[gl.VERTEX_SHADER, WHOLE_SCREEN], [gl.FRAGMENT_SHADER, SCENE_START + SCENES[name]]]) {
+  for (const [type, text] of [[gl.VERTEX_SHADER, WHOLE_SCREEN], [gl.FRAGMENT_SHADER, source]]) {
     const shader = gl.createShader(type);
-    gl.shaderSource(shader, source);
+    gl.shaderSource(shader, text);
     gl.compileShader(shader);
     gl.attachShader(program, shader);
   }
   gl.linkProgram(program);
-  const at = Object.fromEntries(["uSize", "uTime", "uFade", "uA", "uB"].map((n) => [n, gl.getUniformLocation(program, n)]));
-  return (programs[name] = { program, at });
+  return (programs[name] = { program, at: Object.fromEntries(names.map((n) => [n, gl.getUniformLocation(program, n)])) });
+}
+function texture(filter) {
+  const made = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, made);
+  for (const [what, value] of [["MIN_FILTER", filter], ["MAG_FILTER", filter], ["WRAP_S", gl.CLAMP_TO_EDGE], ["WRAP_T", gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, gl[`TEXTURE_${what}`], value);
+  return made;
+}
+function measure({ pieces }) {
+  field ??= { pieces: texture(gl.NEAREST), far: texture(gl.LINEAR), frame: gl.createFramebuffer() };
+  const { program, at } = build("measure", MEASURE, ["uSize", "uCount", "uFirst"]);
+  const all = new Float32Array(pieces.flat()), long = Math.sqrt((4e5 * innerWidth) / innerHeight), w = Math.round(long), h = Math.round(4e5 / long);
+  gl.bindTexture(gl.TEXTURE_2D, field.pieces);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, all.length / 4, 1, 0, gl.RGBA, gl.FLOAT, all);
+  if (field.w !== w || field.h !== h) {
+    gl.bindTexture(gl.TEXTURE_2D, field.far);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, w, h, 0, gl.RG, gl.HALF_FLOAT, null);
+    Object.assign(field, { w, h });
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, field.frame);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, field.far, 0);
+  gl.bindTexture(gl.TEXTURE_2D, field.pieces);
+  gl.viewport(0, 0, w, h);
+  gl.useProgram(program);
+  gl.uniform2f(at.uSize, w, h);
+  gl.uniform1i(at.uCount, all.length / 4);
+  gl.uniform1i(at.uFirst, pieces[0].length / 4);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 }
 function size() {
   const dots = innerWidth * innerHeight * devicePixelRatio ** 2, scale = devicePixelRatio * Math.min(1, Math.sqrt(DOTS / dots)) * detail;
   canvas.width = Math.max(1, Math.round(innerWidth * scale));
   canvas.height = Math.max(1, Math.round(innerHeight * scale));
 }
-function draw() {
-  const { program, at } = programOf(scene);
-  gl.viewport(0, 0, canvas.width, canvas.height);
+function draw(name = scene, [a, b] = colours, w = canvas.width, h = canvas.height, lit = lamp.map((l) => l.lit * written.swipe), bright = fade) {
+  const { program, at } = build(name, SCENE_START + SCENES[name], ["uSize", "uTime", "uFade", "uTube", "uLit", "uMove", "uA", "uB"]);
+  gl.bindTexture(gl.TEXTURE_2D, field.far);
+  gl.viewport(0, 0, w, h);
   gl.useProgram(program);
-  gl.uniform2f(at.uSize, canvas.width, canvas.height);
+  gl.uniform2f(at.uSize, w, h);
   gl.uniform1f(at.uTime, clock);
-  gl.uniform1f(at.uFade, fade);
-  gl.uniform3fv(at.uA, colours[0]);
-  gl.uniform3fv(at.uB, colours[1]);
+  gl.uniform1f(at.uFade, bright);
+  gl.uniform1f(at.uTube, TUBE * written.k);
+  gl.uniform2fv(at.uLit, lit);
+  gl.uniform2f(at.uMove, shift.x, shift.y);
+  gl.uniform3fv(at.uA, a);
+  gl.uniform3fv(at.uB, b);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+/** Small pictures of the pictures, for choosing one. */
+function previews() {
+  if (box.classList.contains("plain") || !written) return;
+  const w = 220, h = Math.round((w * innerHeight) / innerWidth);
+  canvas.width = Math.max(canvas.width, w);
+  canvas.height = Math.max(canvas.height, h);
+  const keep = picked;
+  for (const b of $$("[data-picture]", box)) {
+    const small = $("canvas", b);
+    picked = b.dataset.picture;
+    draw(sceneNow(), LAMPS.map((lamp) => colourNow(lamp, clock)), w, h, [1, 1], 1);
+    Object.assign(small, { width: w, height: h });
+    small.getContext("2d").drawImage(canvas, 0, canvas.height - h, w, h, 0, 0, w, h);
+  }
+  picked = keep;
 }
 function step(now) {
   if (!open || document.hidden || gl.isContextLost()) { last = 0; return; }
@@ -146,10 +212,12 @@ function step(now) {
   const dt = last ? Math.min((now - last) / 1000, 0.1) : 0.033;
   last = now;
   if (!still.matches) clock += dt;
+  for (const way of ["x", "y"]) shift[way] += (shift[`to${way.toUpperCase()}`] - shift[way]) * (1 - Math.exp(-dt / 2));
+  writeTime(dt);
   const wanted = sceneNow(), goal = LAMPS.map((lamp) => colourNow(lamp, clock));
   scene ??= wanted;
   // A new look: the old picture goes dark, then the new one comes up. New colours melt in.
-  fade = Math.min(1, Math.max(0, fade + (wanted === scene ? dt : -dt) / 0.9));
+  fade = Math.min(1, Math.max(0, fade + (wanted === scene ? dt : -dt) / 0.7));
   if (wanted !== scene && fade === 0) { scene = wanted; colours = goal; }
   colours = colours ? colours.map((c, i) => c.map((v, n) => v + (goal[i][n] - v) * (1 - Math.exp(-dt / 0.8)))) : goal;
   draw();
@@ -158,15 +226,15 @@ function step(now) {
   if (late > 20 && detail > 0.4) { detail *= 0.8; late = 0; size(); }
 }
 function play() {
-  if (!gl) return; // the plain dark colour stays
+  if (box.classList.contains("plain")) return;
   size();
   last = 0;
   cancelAnimationFrame(next); // never two at once
   next = requestAnimationFrame(step);
 }
-addEventListener("resize", () => { if (open) size(); });
+addEventListener("resize", () => { if (open && !box.classList.contains("plain")) size(); });
 canvas.addEventListener("webglcontextlost", (e) => e.preventDefault());
-canvas.addEventListener("webglcontextrestored", () => { programs = {}; if (open) play(); });
+canvas.addEventListener("webglcontextrestored", () => { programs = {}; field = written = null; if (open) play(); });
 
 // ---------- Keeping the screen on ----------
 
