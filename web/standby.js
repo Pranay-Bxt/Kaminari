@@ -200,5 +200,29 @@ for (const b of $$("[data-minutes]", box)) {
 $("#timer-reset").onclick = () => keepTimer({ left: timer.length, end: null });
 showTimer();
 
+// ---------- Controls fade away until the screen is touched ----------
+
+let rest = null;
+function wakeControls() {
+  box.classList.remove("resting");
+  clearTimeout(rest);
+  rest = setTimeout(() => {
+    if (!$("#pictures").hidden) return wakeControls(); // still choosing
+    box.classList.add("resting");
+  }, 6000);
+}
+for (const t of ["pointermove", "pointerdown", "keydown"]) box.addEventListener(t, wakeControls, { passive: true });
+
+// ---------- Swiping between the clock and the timer ----------
+
+const screens = $("#screens"), dots = $$("#standby-dots button");
+const markScreen = () => {
+  const at = Math.round(screens.scrollLeft / screens.clientWidth);
+  dots.forEach((b, i) => (i === at ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")));
+};
+dots.forEach((b, i) => { b.onclick = () => screens.scrollTo({ left: i * screens.clientWidth, behavior: smooth() }); });
+screens.addEventListener("scroll", markScreen, { passive: true });
+markScreen();
+
 return start;
 })();
