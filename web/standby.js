@@ -49,6 +49,59 @@ $("#standby-picture").onclick = (e) => {
 };
 markPicture();
 
+// ---------- The time as light tubes ----------
+
+const screens = $("#screens");
+const TUBE = 4.4; // half as thick as a tube, for numbers 100 high
+/** What to write now: the part in the stand's colour, the part in the strip's, and where both go. */
+function timeNow() {
+  const slide = screens.scrollLeft / (screens.clientWidth || 1), on = slide < 0.5 ? "clock" : "timer", wide = innerWidth / innerHeight;
+  const [a, b] = (on === "clock" ? clockText() : timerText()).split(":"), even = on === "timer" ? 58 : 0;
+  const upright = on === "clock" && wide < 0.85; // two rows use a tall screen better
+  const line = upright ? "00" : `${a}:${b}`, room = wideOf(line, even);
+  const high = Math.min((1.6 * wide * 100) / room, upright ? 0.66 : on === "clock" ? 1.06 : 0.86), k = high / 100;
+  const middle = on === "clock" ? 0.08 : 0.22, left = (-room * k) / 2;
+  let pieces, top = middle + high / 2;
+  if (upright) {
+    top = 0.1 + high * 1.1;
+    pieces = [layTubes(a, (-wideOf(a) * k) / 2, top, high), layTubes(b, (-wideOf(b) * k) / 2, top - high * 1.2, high)];
+  } else {
+    const first = layTubes(`${a}:`, left, top, high, even);
+    pieces = [first, layTubes(b, left + (wideOf(`${a}:`, even) + GAP) * k, top, high, even)];
+  }
+  const bottom = top - high * (upright ? 2.2 : 1);
+  return { on, parts: [a, b], pieces, k, left, bottom, size: `${innerWidth}x${innerHeight}`, swipe: Math.abs(1 - 2 * Math.min(1, Math.max(0, slide))) };
+}
+const lamp = [{ lit: 0, since: 9 }, { lit: 0, since: 9 }];
+let written = null;
+/** A tube that is switched on stutters once or twice before it stays. */
+function strike(s) {
+  if (still.matches || s > 0.9) return 1;
+  return s < 0.1 ? s * 6 : s < 0.2 ? 0.12 : s < 0.34 ? 0.75 : s < 0.42 ? 0.3 : 0.3 + (0.7 * (s - 0.42)) / 0.48;
+}
+function writeTime(dt) {
+  const want = timeNow(), moved = !written || written.on !== want.on || written.size !== want.size;
+  const fresh = want.parts.map((text, i) => moved || written.parts[i] !== text);
+  if (fresh.some(Boolean)) {
+    // On the clock the old number goes out before the new one comes on. The timer changes too often for that.
+    const wait = !moved && want.on === "clock" && fresh.some((f, i) => f && lamp[i].lit > 0);
+    if (wait) lamp.forEach((l, i) => { if (fresh[i]) l.lit = Math.max(0, l.lit - dt / 0.25); });
+    else {
+      if (want.on === "clock") fresh.forEach((f, i) => { if (f) lamp[i] = { lit: 0, since: 0 }; });
+      written = want;
+      measure(want);
+      placeWords(want);
+    }
+  } else lamp.forEach((l) => { l.since += dt; l.lit = strike(l.since); });
+  written.swipe = want.swipe;
+}
+/** The words and buttons stand under the numbers, in line with their edges. */
+function placeWords({ on, left, bottom }) {
+  const at = $(`#${on}`);
+  at.style.setProperty("--side", `${((left * innerHeight) / 2 + innerWidth / 2).toFixed(1)}px`);
+  at.style.setProperty("--under", `${((1 - bottom) * innerHeight) / 2}px`);
+}
+
 // ---------- Drawing ----------
 
 const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false });
@@ -216,7 +269,7 @@ for (const t of ["pointermove", "pointerdown", "keydown"]) box.addEventListener(
 
 // ---------- Swiping between the clock and the timer ----------
 
-const screens = $("#screens"), dots = $$("#standby-dots button");
+const dots = $$("#standby-dots button");
 const markScreen = () => {
   const at = Math.round(screens.scrollLeft / screens.clientWidth);
   dots.forEach((b, i) => (i === at ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")));
