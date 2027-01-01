@@ -1,0 +1,43 @@
+"""Shows what Spotify is playing and presses its buttons, through Spotify's own web service.
+
+You sign in on Spotify's page, so Kaminari never sees your password. The laptop keeps the permission in
+data-spotify.json; the tablet and the phone only ever get the song's name, its cover and its buttons.
+"""
+import base64
+import hashlib
+import json
+import secrets
+import threading
+import time
+from pathlib import Path
+from urllib.error import HTTPError
+from urllib.parse import parse_qs, urlencode
+from urllib.request import Request, urlopen
+
+KEPT = Path(__file__).with_name("data-spotify.json")
+ACCOUNTS = "https://accounts.spotify.com"
+PLAYER = "https://api.spotify.com/v1/me/player"
+RETURN = "http://127.0.0.1:4300/callback"  # Spotify accepts plain http only for this address, not for "localhost"
+SCOPES = "user-read-playback-state user-modify-playback-state"
+BUTTONS = {"play": ("PUT", "/play"), "pause": ("PUT", "/pause"), "next": ("POST", "/next"), "back": ("POST", "/previous")}
+
+lock = threading.RLock()
+asked = None  # the sign-in that is going on
+access = {"token": None, "until": 0}
+seen = {"at": 0, "song": None}
+quiet_until = 0  # Spotify asked for a break
+status = ""
+
+
+class Refused(Exception):
+    """Spotify said no, in words for the person."""
+
+
+def kept():
+    return json.loads(KEPT.read_text(encoding="utf-8")) if KEPT.exists() else {}
+
+
+def keep(data):
+    part = KEPT.with_suffix(".part")
+    part.write_text(json.dumps(data), encoding="utf-8")
+    part.replace(KEPT)
