@@ -196,7 +196,7 @@ The device is its name in Google Home, a dash, and its room, spelled exactly the
 
 ## Licence
 
-[MIT](LICENSE): use it, change it and share it, as long as the copyright notice stays. The one exception is the background in `web/scanner.js`, which has [its own licence](web/scanner.LICENSE.md) and may not be sold on its own.
+[MIT](LICENSE): use it, change it and share it, as long as the copyright notice stays. The exceptions are the backgrounds from React Bits: `web/scanner.js` ([licence](web/scanner.LICENSE.md)) and the five in standby ([licence](web/react-bits.LICENSE.md)). They may be used as part of this app, but not sold on their own. The typeface Inter has [its own open licence](web/inter.LICENSE.txt).
 
 ## Credits
 
