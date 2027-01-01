@@ -55,12 +55,12 @@ const screens = $("#screens");
 const TUBE = 4.4; // half as thick as a tube, for numbers 100 high
 /** What to write now: the part in the stand's colour, the part in the strip's, and where both go. */
 function timeNow() {
-  const slide = screens.scrollLeft / (screens.clientWidth || 1), on = slide < 0.5 ? "clock" : "timer", wide = innerWidth / innerHeight;
+  const slide = screens.scrollLeft / (screens.clientWidth || 1), on = slide < 0.5 ? "clock" : "timer", wide = innerWidth / innerHeight, music = on === "clock" && box.classList.contains("with-song");
   const [a, b] = (on === "clock" ? clockText() : timerText()).split(":"), even = on === "timer" ? 58 : 0;
   const upright = on === "clock" && wide < 0.85; // two rows use a tall screen better
   const line = upright ? "00" : `${a}:${b}`, room = wideOf(line, even);
-  const high = Math.min((1.6 * wide * 100) / room, upright ? 0.66 : on === "clock" ? 1.06 : 0.86), k = high / 100;
-  const middle = on === "clock" ? 0.08 : 0.22, left = (-room * k) / 2;
+  const high = Math.min((1.6 * wide * 100) / room, upright ? 0.66 : on === "clock" ? (music ? 0.9 : 1.06) : 0.86), k = high / 100;
+  const middle = on === "timer" ? 0.22 : music ? 0.24 : 0.08, left = (-room * k) / 2;
   let pieces, top = middle + high / 2;
   if (upright) {
     top = 0.1 + high * 1.1;
@@ -70,7 +70,7 @@ function timeNow() {
     pieces = [first, layTubes(b, left + (wideOf(`${a}:`, even) + GAP) * k, top, high, even)];
   }
   const bottom = top - high * (upright ? 2.2 : 1);
-  return { on, parts: [a, b], pieces, k, left, bottom, size: `${innerWidth}x${innerHeight}`, swipe: Math.abs(1 - 2 * Math.min(1, Math.max(0, slide))) };
+  return { on, parts: [a, b], pieces, k, left, bottom, size: `${innerWidth}x${innerHeight}${music}`, swipe: Math.abs(1 - 2 * Math.min(1, Math.max(0, slide))) };
 }
 const lamp = [{ lit: 0, since: 9 }, { lit: 0, since: 9 }];
 let written = null;
