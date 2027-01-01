@@ -252,16 +252,20 @@ async function stayAwake() {
 
 // ---------- Clock ----------
 
+const TIME = new Intl.DateTimeFormat([], { hour: "numeric", minute: "2-digit" });
+const clockText = () => {
+  const parts = Object.fromEntries(TIME.formatToParts(new Date()).map((part) => [part.type, part.value]));
+  return `${+parts.hour}:${parts.minute}`; // no AM or PM: the numbers can be bigger
+};
 function tellTime() {
-  const now = new Date();
-  const text = new Intl.DateTimeFormat([], { hour: "numeric", minute: "2-digit" }).formatToParts(now)
-    .filter((part) => part.type !== "dayPeriod").map((part) => part.value).join("").trim(); // no AM or PM: the numbers can be bigger
-  const time = $("#clock time");
+  const text = clockText(), time = $("#clock time");
   if (time.textContent === text) return;
   time.textContent = text;
-  $("#clock .date").textContent = now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
+  $("#clock .date").textContent = new Date().toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
   // Every minute everything moves a little, so nothing burns into the screen.
-  for (const part of $$(".wanders", box)) part.style.transform = `translate(${Math.random() * 28 - 14}px, ${Math.random() * 28 - 14}px)`;
+  const x = Math.random() * 28 - 14, y = Math.random() * 28 - 14;
+  Object.assign(shift, { toX: (2 * x) / innerHeight, toY: (-2 * y) / innerHeight });
+  for (const part of $$(".wanders", box)) part.style.transform = `translate(${x}px, ${y}px)`;
 }
 
 // ---------- Timer ----------
