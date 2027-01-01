@@ -221,6 +221,8 @@ html::before, body::before, body::after { content: none; }
 #island[data-at="big"] p { opacity: 1; scale: 1; filter: none; transition: opacity 320ms 160ms, scale 520ms 100ms var(--out), filter 320ms 160ms; }
 #island b { display: block; font-size: 21px; font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; white-space: nowrap; }
 #island p span { font-size: 14px; color: rgb(255 255 255 / 0.62); white-space: nowrap; }
+@keyframes waiting { to { opacity: 0.9; } }
+@keyframes strike { 0%, 30% { opacity: 0.15; box-shadow: none; } 38%, 48% { opacity: 1; } 55%, 64% { opacity: 0.3; } }
 
 @media (hover: hover) {
   .icon-button:hover, .views button:hover { color: var(--ink); }
