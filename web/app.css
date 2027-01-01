@@ -186,6 +186,10 @@ html::before, body::before, body::after { content: none; }
 #pictures:not([hidden]) { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
 #pictures button { min-height: 44px; padding: 0 16px; border-radius: 99px; font-size: 15px; font-weight: 500; background: rgb(20 20 26 / 0.6); border: 1px solid rgb(255 255 255 / 0.14); }
 #pictures [aria-pressed="true"] { background: rgb(255 255 255 / 0.9); color: #101014; }
+#standby-dots { position: absolute; z-index: 2; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; }
+#standby-dots button { width: 44px; height: 44px; display: grid; place-items: center; }
+#standby-dots button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: rgb(255 255 255 / 0.35); }
+#standby-dots [aria-current]::before { background: #fff; }
 
 @media (hover: hover) {
   .icon-button:hover, .views button:hover { color: var(--ink); }
