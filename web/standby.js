@@ -8,7 +8,7 @@ let open = false;
 // ---------- Which picture, in which colours ----------
 
 const SCENE_OF = { "Neon Tokyo": "rain", "Ocean Eyes": "ocean", "Northern Lights": "aurora" };
-const OWN = { rain: ["#ff2fc4", "#6a2bff"], ocean: ["#2f7bff", "#2f7bff"], aurora: ["#2fd67a", "#a24bff"], drift: ["#c02bff", "#2f4bff"] };
+const OWN = { smoke: ["#ff9a3d", "#ff3d5e"], rain: ["#ff3db8", "#7a4bff"], ocean: ["#9fe3ff", "#3d8bff"], aurora: ["#8dffbe", "#c08bff"] };
 let picked = "lights"; // or the name of a picture, which then keeps its own colours
 try { picked = localStorage.getItem("picture") ?? picked; } catch {}
 if (!SCENES[picked]) picked = "lights";
@@ -21,13 +21,13 @@ function sceneNow() {
     const after = data.looks[name] && replay([name]);
     return after && LAMPS.every((lamp) => shows(after[lamp]) === shows(lamps[lamp]));
   });
-  return SCENE_OF[look] ?? "drift";
+  return SCENE_OF[look] ?? "smoke";
 }
 const toLight = (hex) => [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 1.6);
 function colourNow(lamp, clock) {
   if (picked !== "lights") return toLight(OWN[picked][LAMPS.indexOf(lamp)]);
   const l = lamps[lamp] ?? {};
-  if (l.on === false) return [0.05, 0.05, 0.075];
+  if (l.on === false) return [0.3, 0.28, 0.26]; // an unlit room still shows the time, faintly
   if (l.effect) return [0, 2, 4].map((n) => 0.5 + 0.5 * Math.cos(clock * 0.06 + n + (lamp === "Strip" ? 2 : 0))); // wanders through the rainbow
   return toLight(IN_ROOM[`${lamp} ${l.light}`] ?? LIGHT[l.light] ?? (lamp === "Strip" ? "#5227ff" : "#a24bff"));
 }
@@ -44,6 +44,7 @@ for (const b of $$("[data-picture]", box)) {
 $("#standby-picture").onclick = (e) => {
   const pictures = $("#pictures");
   pictures.hidden = !pictures.hidden;
+  if (!pictures.hidden) previews();
   e.currentTarget.setAttribute("aria-expanded", !pictures.hidden);
 };
 markPicture();
