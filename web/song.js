@@ -29,5 +29,25 @@ function put() {
   $("#song-line").hidden = !now.title;
   line();
 }
+async function look() {
+  clearTimeout(next);
+  if (!running || document.hidden) return;
+  let wait = 15000;
+  try {
+    const r = await fetch("/song");
+    if (r.status === 404) return; // the iPhone version without the laptop has no Spotify
+    now = await r.json();
+    got = performance.now();
+    // Spotify limits how often it may be asked, so the page counts the seconds itself and only looks now and then.
+    if (now.playing) wait = Math.min(5000, Math.max(1000, now.long - now.at + 800));
+    else if (!now.connected) wait = 60000;
+  } catch {
+    now &&= { ...now, playing: false, trouble: noAnswer() };
+  }
+  if (!running) return;
+  put();
+  clearTimeout(next);
+  next = setTimeout(look, wait);
+}
 return {};
 })();
