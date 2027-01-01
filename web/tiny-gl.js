@@ -64,3 +64,6 @@ function textureOf(gl, { width = 1, height = 1, type = gl.UNSIGNED_BYTE, format 
   for (const [what, value] of [["MIN_FILTER", minFilter], ["MAG_FILTER", magFilter], ["WRAP_S", gl.CLAMP_TO_EDGE], ["WRAP_T", gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, gl[`TEXTURE_${what}`], value);
   return texture;
 }
+export class Texture {
+  constructor(gl) { this.texture = textureOf(gl); }
+}
