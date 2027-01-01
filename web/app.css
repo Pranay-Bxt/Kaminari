@@ -195,6 +195,11 @@ html::before, body::before, body::after { content: none; }
 #pictures[hidden] { display: none; }
 #pictures button { display: grid; gap: 7px; font-size: 13px; font-weight: 500; text-align: left; color: rgb(255 255 255 / 0.72); }
 #pictures i { height: 84px; border-radius: 16px; background: #000 url("/pictures.webp") calc(var(--n, 0) * 20%) 0 / 600% 100%; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12); }
+#pictures button:nth-child(2) { --n: 1; }
+#pictures button:nth-child(3) { --n: 2; }
+#pictures button:nth-child(4) { --n: 3; }
+#pictures button:nth-child(5) { --n: 4; }
+#pictures button:nth-child(6) { --n: 5; }
 #pictures [aria-pressed="true"] { color: #fff; }
 #pictures [aria-pressed="true"] i { box-shadow: 0 0 0 2px #fff; }
 #song { display: flex; align-items: center; gap: 18px; }
