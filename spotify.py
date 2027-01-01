@@ -55,3 +55,18 @@ def forget():
         access.update(token=None, until=0)
         seen.update(at=0, song=None)
         status = ""
+
+
+def ask(url, method="GET", token=None, form=None):
+    """(status, answer, headers), also when Spotify refuses."""
+    data = urlencode(form).encode() if form else None if method == "GET" else b""
+    request = Request(url, data, {"Authorization": f"Bearer {token}"} if token else {}, method=method)
+    try:
+        with urlopen(request, timeout=8) as r:
+            code, body, headers = r.status, r.read(), r.headers
+    except HTTPError as e:
+        code, body, headers = e.code, e.read(), e.headers
+    try:
+        return code, json.loads(body), headers
+    except ValueError:
+        return code, {}, headers  # the buttons answer with nothing, or with something that is not JSON
