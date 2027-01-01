@@ -35,5 +35,14 @@ return function (box) {
       <feGaussianBlur in="SourceGraphic" stdDeviation="5"/>
       <feDisplacementMap in2="map" scale="${2 * BEND}" xChannelSelector="R" yChannelSelector="G"/>
     </filter></svg>`);
+  const image = $(`#${id} feImage`);
+  new ResizeObserver(() => {
+    const w = box.offsetWidth, h = box.offsetHeight;
+    if (!w || !h) return;
+    image.setAttribute("href", mapOf(w, h, Math.min(h / 2, parseFloat(getComputedStyle(box).borderTopLeftRadius))));
+    image.setAttribute("width", w);
+    image.setAttribute("height", h);
+    box.style.backdropFilter = `url(#${id}) saturate(1.6)`;
+  }).observe(box);
 };
 })();
