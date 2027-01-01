@@ -113,13 +113,13 @@ with patch.object(lights, "connect", FakeBlaster), \
     def ask(path, method="GET"):
         try:
             with urllib.request.urlopen(urllib.request.Request(base + path, method=method)) as r:
-                return r.status, r.read().decode()
+                return r.status, r.read().decode(errors="replace")
         except urllib.error.HTTPError as e:
             return e.code, e.read().decode()
 
     status, text = ask("/")
     assert status == 200 and "app.js" in text
-    assert all(ask(path)[0] == 200 for path in ("/?from=home", "/kit.css", "/app.css", "/app.js", "/scanner.js", "/scenes.js", "/standby.js", "/digits.js", "/island.js", "/song.js", "/app.webmanifest"))
+    assert all(ask(path)[0] == 200 for path in ("/?from=home", "/kit.css", "/app.css", "/app.js", "/scanner.js", "/scenes.js", "/digits.js", "/pictures.webp", "/calm.js", "/tiny-gl.js", "/rays.js", "/gradient-ascii.js", "/flux-lines.js", "/micro-slats.js", "/light-tunnel.js", "/ghost-fibers.js", "/glass.js", "/flip.js", "/inter.woff2", "/standby.js", "/island.js", "/song.js", "/app.webmanifest"))
     shown = json.loads(ask("/state")[1])
     assert shown.pop("version") == max(f.stat().st_mtime for f in lights.WEB.iterdir() if f.name in {name for name, _ in lights.ASSETS.values()}), "an open page reloads when this changes"
     assert shown["looks"]["Pink & Purple"] == ["Lamp pink", "Strip purple"] and shown["recent"][-1] == "Strip on"
@@ -345,7 +345,7 @@ def test_spotify():
         request = urllib.request.Request(here + path, b"" if method == "POST" else None, {"Origin": origin} if origin else {}, method=method)
         try:
             with urllib.request.urlopen(request, timeout=5) as r:
-                return r.status, r.read().decode()
+                return r.status, r.read().decode(errors="replace")
         except urllib.error.HTTPError as e:
             return e.code, e.read().decode()
     song = lambda: json.loads(get("/song")[1])
