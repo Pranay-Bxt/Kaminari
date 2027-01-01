@@ -555,6 +555,7 @@ class Window(tk.Tk):
         row.pack(fill="x", pady=4)
         self.make_button(row, "Set up the blaster again", self.show_login, BG).pack(side="left", fill="x", expand=True)
         self.make_button(row, "Google Assistant", self.show_google).pack(side="left", fill="x", expand=True)
+        self.make_button(row, "Spotify", self.show_spotify).pack(side="left", fill="x", expand=True)
         if Phone.show:
             self.make_button(row, "Quit (stops the iPhone app and stickers)", self.destroy, BG).pack(side="left", fill="x", expand=True)
         self.say(f"On the iPhone: {address()}")
