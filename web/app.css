@@ -181,16 +181,16 @@ html::before, body::before, body::after { content: none; }
 .round.big { width: 72px; height: 72px; }
 .round.big svg { width: 28px; height: 28px; }
 .round:disabled { opacity: 0.35; }
+.standby-bar { position: absolute; z-index: 2; inset: calc(22px + env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) auto max(24px, env(safe-area-inset-left)); display: flex; justify-content: space-between; }
 #pictures:not([hidden]) { position: absolute; left: 0; top: 64px; max-width: 100%; display: flex; gap: 10px; padding: 12px; border-radius: 28px; overflow-x: auto; scrollbar-width: none; background: rgb(18 18 22 / 0.62); border: 1px solid rgb(255 255 255 / 0.1); box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.12); -webkit-backdrop-filter: blur(28px); backdrop-filter: blur(28px); }
 #pictures button { flex: 0 0 132px; display: grid; gap: 8px; font-size: 13px; font-weight: 500; text-align: left; color: rgb(255 255 255 / 0.7); }
 #pictures span { padding: 0 4px; }
 #pictures canvas { width: 132px; height: 84px; object-fit: cover; border-radius: 16px; background: #000; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1); }
 #pictures [aria-pressed="true"] { color: #fff; }
 #pictures [aria-pressed="true"] canvas { box-shadow: 0 0 0 2px #fff; }
-.standby-bar { position: absolute; z-index: 2; inset: calc(22px + env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) auto max(24px, env(safe-area-inset-left)); display: flex; align-items: flex-start; gap: 12px; }
-#standby-dots { position: absolute; z-index: 2; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; }
-#standby-dots button { width: 44px; height: 44px; display: grid; place-items: center; }
-#standby-dots button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: rgb(255 255 255 / 0.35); }
+#standby-dots { position: absolute; z-index: 2; left: 50%; bottom: calc(6px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; }
+#standby-dots button { width: 44px; height: 44px; margin: 0 -12px; display: grid; place-items: center; }
+#standby-dots button::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: rgb(255 255 255 / 0.3); }
 #standby-dots [aria-current]::before { background: #fff; }
 .controls { transition: opacity 900ms; }
 .resting { cursor: none; }
