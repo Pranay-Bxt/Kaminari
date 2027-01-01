@@ -12,3 +12,4 @@ export function soon(draw) {
   wait.id = requestAnimationFrame(look);
   return wait;
 }
+export const never = (wait) => { if (wait) cancelAnimationFrame(wait.id); };
