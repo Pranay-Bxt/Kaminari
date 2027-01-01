@@ -215,6 +215,11 @@ html::before, body::before, body::after { content: none; }
 #song-line { grid-column: 1 / -1; }
 #song-at { text-align: left; }
 #song-left { text-align: right; }
+@media (max-aspect-ratio: 1/1) {
+  .wanders { flex-direction: column; align-items: stretch; justify-content: flex-end; gap: 30px; }
+  .liquid { flex: none; }
+  .time { font-size: clamp(76px, 15vw, 124px); }
+}
 @media (hover: hover) {
   .icon-button:hover, .views button:hover { color: var(--ink); }
   .edge:hover, .step:not(.pill-on):hover { background: var(--track); }
