@@ -54,3 +54,6 @@ export class Program {
     });
   }
 }
+export class Mesh {
+  constructor(gl, { program }) { this.program = program; }
+}
