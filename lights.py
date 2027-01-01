@@ -380,6 +380,7 @@ class Phone(BaseHTTPRequestHandler):
 class Server(ThreadingHTTPServer):
     allow_reuse_address = False  # on Windows, True lets two copies share the port and split the requests
     daemon_threads = True
+    request_queue_size = 64  # the laptop, the tablet and a phone may all load the page at once
 
 
 def open_page():
