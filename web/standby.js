@@ -13,6 +13,7 @@ const PICTURES = { // the file that draws it, and its settings
   "gradient-ascii": {},
   "flux-lines": {},
   "micro-slats": { color: "#557df7" },
+  "light-tunnel": { cableColor: "#931818", tunnelColor: "#911a1a", pulseColor: "#b02424" },
 };
 const place = $("#picture"), choices = $("#pictures"), chooser = $("#standby-picture");
 let picked = "rays", end = null;
