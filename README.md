@@ -163,6 +163,7 @@ The device is its name in Google Home, a dash, and its room, spelled exactly the
 |---|---|
 | `lights.py` | The app: the blaster, mapping, looks and the links |
 | `web/` | The page you see on the laptop and the phone |
+| `web/standby.js`, `web/scenes.js` | Standby, and its moving pictures |
 | `family.py`, `presets.py` | Ready-made buttons and looks |
 | `phone.py`, `copy_to_phone.py` | The iPhone version without a laptop |
 | `voice.py` | Google Assistant, through Sinric Pro |
