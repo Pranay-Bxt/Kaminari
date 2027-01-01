@@ -29,6 +29,7 @@ import tinytuya
 from tinytuya.Contrib.IRRemoteControlDevice import IRRemoteControlDevice
 from tuya_sharing import LoginControl, Manager
 
+import spotify
 import voice
 
 NAME = "Kaminari"
