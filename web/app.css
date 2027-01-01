@@ -161,6 +161,21 @@ html::before, body::before, body::after { content: none; }
 @keyframes rise { from { transform: translateY(100%); } }
 @keyframes fade { from { opacity: 0; } }
 
+/* ---------- Standby: always dark, whatever the theme ---------- */
+#standby { position: fixed; inset: 0; z-index: 40; background: #050507; color: rgb(255 255 255 / 0.88); overflow: hidden; }
+#standby canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#screens { position: absolute; inset: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+#screens::-webkit-scrollbar { display: none; }
+.screen { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; display: grid; place-items: center; padding: 20px; }
+.wanders { text-align: center; transition: transform 6s ease-in-out; text-shadow: 0 2px 30px rgb(0 0 0 / 0.35); }
+#standby time { display: block; font-size: min(29vw, 52dvh); font-weight: 600; line-height: 0.95; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: #e6e6ea; }
+.date, .left { font-size: clamp(18px, 2.4vw, 30px); font-weight: 500; color: rgb(255 255 255 / 0.72); font-variant-numeric: tabular-nums; }
+.date { margin-top: 2.2vh; }
+.left { min-height: 1.5em; color: rgb(255 255 255 / 0.55); }
+.round { width: 52px; height: 52px; flex: none; border-radius: 50%; display: grid; place-items: center; background: rgb(20 20 26 / 0.5); border: 1px solid rgb(255 255 255 / 0.14); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.standby-bar { position: absolute; z-index: 2; inset: calc(22px + env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) auto max(24px, env(safe-area-inset-left)); display: flex; align-items: flex-start; gap: 12px; }
+#standby-close { margin-left: auto; }
+
 @media (hover: hover) {
   .icon-button:hover, .views button:hover { color: var(--ink); }
   .edge:hover, .step:not(.pill-on):hover { background: var(--track); }
