@@ -37,3 +37,17 @@ function piecesOf(digit) {
   }
   return (bent[digit] = pieces);
 }
+/** even gives every number the same room, so a counting timer does not jump about. */
+const roomOf = (d, even) => (d === ":" ? 0 : even || DIGITS[d][0]);
+const wideOf = (text, even) => [...text].reduce((sum, d) => sum + roomOf(d, even) + GAP, -GAP);
+/** Puts text on the screen: its left top corner and its height, in the picture's measure (-1 to 1, up is more). */
+function layTubes(text, left, top, high, even) {
+  const out = [], k = high / 100;
+  let x = 0;
+  for (const d of text) {
+    const aside = (roomOf(d, even) - DIGITS[d][0]) / 2;
+    piecesOf(d).forEach((v, i) => out.push(i % 2 ? top - v * k : left + (x + aside + v) * k));
+    x += roomOf(d, even) + GAP;
+  }
+  return out;
+}
