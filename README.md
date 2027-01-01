@@ -187,6 +187,7 @@ The device is its name in Google Home, a dash, and its room, spelled exactly the
 | `family.py`, `presets.py` | Ready-made buttons and looks |
 | `phone.py`, `copy_to_phone.py` | The iPhone version without a laptop |
 | `voice.py` | Google Assistant, through Sinric Pro |
+| `spotify.py`, `web/song.js` | The song in standby |
 | `listen.py`, `test_lights.py` | Finding problems, and the tests |
 
 ## Licence
