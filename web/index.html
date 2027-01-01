@@ -190,7 +190,11 @@
   <div class="standby-bar controls">
     <button class="round" id="standby-picture" aria-expanded="false" aria-controls="pictures" aria-label="Choose a background"><svg><use href="#i-picture"/></svg></button>
     <div id="pictures" role="group" aria-label="Backgrounds" hidden>
-      <button data-picture="lights">Match my lights</button><button data-picture="rain">City rain</button><button data-picture="ocean">Deep water</button><button data-picture="aurora">Aurora</button><button data-picture="drift">Colour clouds</button>
+      <button data-picture="lights"><canvas aria-hidden="true"></canvas><span>Match my lights</span></button>
+      <button data-picture="smoke"><canvas aria-hidden="true"></canvas><span>Ember smoke</span></button>
+      <button data-picture="rain"><canvas aria-hidden="true"></canvas><span>City rain</span></button>
+      <button data-picture="ocean"><canvas aria-hidden="true"></canvas><span>Deep water</span></button>
+      <button data-picture="aurora"><canvas aria-hidden="true"></canvas><span>Northern lake</span></button>
     </div>
     <button class="round" id="standby-close" aria-label="Close standby"><svg><use href="#i-x"/></svg></button>
   </div>
