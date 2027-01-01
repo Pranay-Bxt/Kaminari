@@ -309,7 +309,8 @@ def state():
     """What the phone page shows. Names only: never the blaster's key or the signals."""
     data = load()
     return {"looks": data["looks"], "buttons": list(data["buttons"]), "strip_on": data.get("strip_on"),
-            "recent": list(recent), "address": address()}
+            "recent": list(recent), "address": address(),
+            "version": max((WEB / file).stat().st_mtime for file, _ in ASSETS.values())}
 
 
 class Phone(BaseHTTPRequestHandler):
