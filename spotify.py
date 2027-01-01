@@ -184,3 +184,17 @@ def song():
         if now.get("playing"):
             now["at"] = min(now["long"], now["at"] + round(age * 1000))
         return {"connected": True, **now}
+
+
+def button(name):
+    """Presses play, pause, next or back on whatever is playing."""
+    method, path = BUTTONS[name]
+    with lock:
+        code, answer = call(path, method)
+        seen["at"] = 0
+    if code == 404:
+        raise Refused("Start a song in Spotify on any device first.")
+    if code == 403:
+        raise Refused("Spotify does not allow that right now.")
+    if code >= 400:
+        raise Refused("Spotify does not answer right now.")
