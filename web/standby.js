@@ -11,6 +11,7 @@ for (const glass of $$(".liquid", box)) liquid(glass);
 const PICTURES = { // the file that draws it, and its settings
   rays: {},
   "gradient-ascii": {},
+  "flux-lines": {},
 };
 const place = $("#picture"), choices = $("#pictures"), chooser = $("#standby-picture");
 let picked = "rays", end = null;
