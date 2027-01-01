@@ -48,5 +48,71 @@ $("#standby-picture").onclick = (e) => {
 };
 markPicture();
 
+// ---------- Drawing ----------
+
+const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false });
+const WHOLE_SCREEN = `#version 300 es
+void main() { gl_Position = vec4(vec2((gl_VertexID << 1) & 2, gl_VertexID & 2) * 2.0 - 1.0, 0.0, 1.0); }`;
+const DOTS = 1.1e6; // shortcut: pictures are drawn at about a million dots and stretched, raise it if they look soft
+let programs = {}, scene = null, fade = 0, clock = 0, last = 0, colours = null, detail = 1, late = 0, next = 0;
+
+function programOf(name) {
+  if (programs[name]) return programs[name];
+  const program = gl.createProgram();
+  for (const [type, source] of [[gl.VERTEX_SHADER, WHOLE_SCREEN], [gl.FRAGMENT_SHADER, SCENE_START + SCENES[name]]]) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    gl.attachShader(program, shader);
+  }
+  gl.linkProgram(program);
+  const at = Object.fromEntries(["uSize", "uTime", "uFade", "uA", "uB"].map((n) => [n, gl.getUniformLocation(program, n)]));
+  return (programs[name] = { program, at });
+}
+function size() {
+  const dots = innerWidth * innerHeight * devicePixelRatio ** 2, scale = devicePixelRatio * Math.min(1, Math.sqrt(DOTS / dots)) * detail;
+  canvas.width = Math.max(1, Math.round(innerWidth * scale));
+  canvas.height = Math.max(1, Math.round(innerHeight * scale));
+}
+function draw() {
+  const { program, at } = programOf(scene);
+  gl.viewport(0, 0, canvas.width, canvas.height);
+  gl.useProgram(program);
+  gl.uniform2f(at.uSize, canvas.width, canvas.height);
+  gl.uniform1f(at.uTime, clock);
+  gl.uniform1f(at.uFade, fade);
+  gl.uniform3fv(at.uA, colours[0]);
+  gl.uniform3fv(at.uB, colours[1]);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+function step(now) {
+  if (!open || document.hidden || gl.isContextLost()) { last = 0; return; }
+  next = requestAnimationFrame(step);
+  if (last && now - last < 31) return; // 30 pictures a second are enough for slow movement, and save power
+  const dt = last ? Math.min((now - last) / 1000, 0.1) : 0.033;
+  last = now;
+  if (!still.matches) clock += dt;
+  const wanted = sceneNow(), goal = LAMPS.map((lamp) => colourNow(lamp, clock));
+  scene ??= wanted;
+  // A new look: the old picture goes dark, then the new one comes up. New colours melt in.
+  fade = Math.min(1, Math.max(0, fade + (wanted === scene ? dt : -dt) / 0.9));
+  if (wanted !== scene && fade === 0) { scene = wanted; colours = goal; }
+  colours = colours ? colours.map((c, i) => c.map((v, n) => v + (goal[i][n] - v) * (1 - Math.exp(-dt / 0.8)))) : goal;
+  draw();
+  // A slow device gets fewer dots rather than a jerky picture.
+  late = dt > 0.05 ? late + 1 : Math.max(0, late - 0.5);
+  if (late > 20 && detail > 0.4) { detail *= 0.8; late = 0; size(); }
+}
+function play() {
+  if (!gl) return; // the plain dark colour stays
+  size();
+  last = 0;
+  cancelAnimationFrame(next); // never two at once
+  next = requestAnimationFrame(step);
+}
+addEventListener("resize", () => { if (open) size(); });
+canvas.addEventListener("webglcontextlost", (e) => e.preventDefault());
+canvas.addEventListener("webglcontextrestored", () => { programs = {}; if (open) play(); });
+
 return start;
 })();
