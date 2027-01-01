@@ -202,4 +202,5 @@ The device is its name in Google Home, a dash, and its room, spelled exactly the
 
 - [TinyTuya](https://github.com/jasonacox/tinytuya) talks to the blaster.
 - The background is [Scanner by React Bits](https://reactbits.dev/c/backgrounds/scanner), under its own licence in `web/scanner.LICENSE.md`.
+- Standby's rays and flipping time follow [Animated Rays](https://www.vengenceui.com/components/animated-rays) and [Flip Text](https://www.vengenceui.com/components/flip-text) by Vengeance UI (MIT, `web/vengeance-ui.LICENSE.md`). Its other backgrounds are [Gradient ASCII](https://reactbits.dev/c/backgrounds/gradient-ascii), [Flux Lines](https://reactbits.dev/c/backgrounds/flux-lines), [Micro Slats](https://reactbits.dev/c/backgrounds/micro-slats), [Light Tunnel](https://reactbits.dev/c/backgrounds/light-tunnel) and [Ghost Fibers](https://reactbits.dev/c/backgrounds/ghost-fibers) by React Bits. The typeface is [Inter](https://rsms.me/inter/).
 - Not connected to Philips, HomeMate, Tuya, Google or Sinric Pro.
