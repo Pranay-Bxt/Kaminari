@@ -206,6 +206,17 @@ html::before, body::before, body::after { content: none; }
 }
 #island[data-at="small"] { width: 214px; }
 #island[data-at="big"] { width: min(372px, calc(100vw - 24px)); height: 118px; box-shadow: -34px 12px 70px -18px var(--stand), 34px 12px 70px -18px var(--strip); }
+#island i { --c: var(--stand); position: absolute; border-radius: 9px; background: #fff; opacity: 0; transition: inherit; transition-property: inset, width, height, opacity, box-shadow; }
+#island i.Strip { --c: var(--strip); }
+#island i.Stand { left: 20px; top: 10px; width: 4px; height: 17px; }
+#island i.Strip { right: 16px; top: 17px; width: 19px; height: 4px; }
+#island[data-at="small"] i { opacity: 0.35; animation: waiting 700ms ease-in-out infinite alternate; }
+#island[data-at="big"] i { opacity: 1; box-shadow: 0 0 5px var(--c), 0 0 16px var(--c), 0 0 34px var(--c); animation: strike 620ms 120ms backwards; }
+#island[data-at="big"] i.Stand { left: 32px; top: 22px; height: 74px; }
+#island[data-at="big"] i.Strip { right: 26px; top: 57px; width: 62px; }
+#island i.fx { background: linear-gradient(var(--along, to bottom), var(--rainbow)); }
+#island i.fx.Strip { --along: to right; }
+#island[data-at] i.dark { background: #3a3a40; box-shadow: none; animation: none; }
 #island[data-at="big"] p { opacity: 1; scale: 1; filter: none; transition: opacity 320ms 160ms, scale 520ms 100ms var(--out), filter 320ms 160ms; }
 
 @media (hover: hover) {
