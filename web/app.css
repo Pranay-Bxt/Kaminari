@@ -190,6 +190,9 @@ html::before, body::before, body::after { content: none; }
 #pictures [aria-pressed="true"] canvas { box-shadow: 0 0 0 2px #fff; }
 #song { flex: 0 0 100%; display: flex; align-items: center; gap: 18px; margin-top: 3dvh; min-width: 0; }
 #song[hidden] { display: none; }
+/* Spotify's rules: the whole cover, hardly rounded, nothing on top of it, its sign beside it and a way back to it. */
+#song-cover { flex: none; }
+#song-cover img { display: block; width: clamp(68px, 13dvh, 112px); aspect-ratio: 1; object-fit: contain; border-radius: 6px; box-shadow: 0 10px 34px rgb(0 0 0 / 0.5); }
 #song-words { flex: 1; min-width: 0; }
 #song-title { font-size: clamp(18px, 2vw, 27px); font-weight: 600; letter-spacing: -0.02em; color: rgb(255 255 255 / 0.92); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #song-words p:nth-child(2) { display: flex; align-items: center; gap: 9px; margin-top: 4px; font-size: clamp(15px, 1.4vw, 19px); }
