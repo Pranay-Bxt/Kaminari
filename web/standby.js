@@ -114,5 +114,19 @@ addEventListener("resize", () => { if (open) size(); });
 canvas.addEventListener("webglcontextlost", (e) => e.preventDefault());
 canvas.addEventListener("webglcontextrestored", () => { programs = {}; if (open) play(); });
 
+// ---------- Keeping the screen on ----------
+
+let lock = null;
+async function stayAwake() {
+  if (!open || document.hidden) return;
+  try {
+    const got = await navigator.wakeLock.request("screen");
+    if (open) lock = got; else got.release();
+  } catch {
+    // Browsers only allow this on https addresses and on the device's own.
+    if (!navigator.wakeLock) toast("This address can't keep the screen on. Open Kaminari's https address instead.", true);
+  }
+}
+
 return start;
 })();
