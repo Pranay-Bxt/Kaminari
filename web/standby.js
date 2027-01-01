@@ -281,14 +281,17 @@ function keepTimer(change) {
   try { localStorage.setItem("timer", JSON.stringify(timer)); } catch {}
   showTimer();
 }
+const timerText = () => {
+  const seconds = Math.ceil(leftNow() / 1000);
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+};
 function showTimer() {
-  const seconds = Math.ceil(leftNow() / 1000), running = !!timer.end;
-  const text = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  const running = !!timer.end, text = timerText();
   $("#timer time").textContent = text;
   $("#clock .left").textContent = running ? `${text} left` : "";
   $("use", go_).setAttribute("href", running ? "#i-pause" : "#i-play");
   go_.setAttribute("aria-label", `${running ? "Pause" : "Start"} the timer`);
-  $("#timer-line i").style.width = `${100 * (1 - leftNow() / timer.length)}%`;
+  $("#timer-line i").style.width = `${(100 * leftNow()) / timer.length}%`;
   for (const b of $$("[data-minutes]", box)) b.disabled = running;
 }
 function chime() {
