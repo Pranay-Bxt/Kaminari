@@ -371,6 +371,17 @@ def test_spotify():
         assert get("/song/next", "POST", here)[0] == 200 and told["pressed"] == [("POST", "/next")]
         assert spotify.kept()["refresh"] == "r2"
         assert get("/song/play", "POST", here)[0] == 200 and told["pressed"][-1] == ("PUT", "/play")
+
+        told["player"] = 204
+        assert song() == {"connected": True, "title": None}
+        told["player"] = 404
+        assert "any device" in get("/song/play", "POST", here)[1]
+        told["player"], asked = 429, told["asked"]
+        spotify.seen["at"] = 0
+        assert "break" in song()["trouble"] and "break" in song()["trouble"] and told["asked"] == asked + 1, "it leaves Spotify alone for a while"
+        spotify.quiet_until, told["refresh"] = 0, "revoked"
+        spotify.access["until"] = spotify.seen["at"] = 0
+        assert song()["connected"] is False and spotify.kept() == {"client": "c" * 32}, "signed out, but the Client ID stays"
     print("spotify ok")
 
 
