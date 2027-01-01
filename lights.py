@@ -289,7 +289,7 @@ def account_devices(user_code, info):
 
 WEB = Path(__file__).with_name("web")
 ASSETS = {"/": ("index.html", "text/html"), "/kit.css": ("kit.css", "text/css"), "/app.css": ("app.css", "text/css"),
-          "/app.js": ("app.js", "text/javascript"), "/scenes.js": ("scenes.js", "text/javascript"), "/digits.js": ("digits.js", "text/javascript"),
+          "/app.js": ("app.js", "text/javascript"), "/digits.js": ("digits.js", "text/javascript"),
           "/standby.js": ("standby.js", "text/javascript"), "/glass.js": ("glass.js", "text/javascript"),
           "/flip.js": ("flip.js", "text/javascript"), "/inter.woff2": ("inter.woff2", "font/woff2"), "/pictures.webp": ("pictures.webp", "image/webp"),
           **{f"/{name}.js": (f"{name}.js", "text/javascript") for name in (
