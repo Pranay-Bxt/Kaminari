@@ -147,6 +147,7 @@ function lampView(lamp) {
 function looksView() {
   const scene = make("section", "scene glass-card", {},
     ...LAMPS.map((lamp) => make("span", `light ${lamp}`)),
+    make("button", "btn-glass to-standby", { type: "button", onclick: () => openStandby() }, icon("standby"), make("span", "", { textContent: "Standby" })),
     make("div", "scene-words", {}, ...LAMPS.map((lamp) => {
       const block = make("div", "", {}, make("span", "scene-name", { textContent: lamp }), make("span", "word"));
       block.dataset.lamp = lamp;
