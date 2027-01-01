@@ -193,6 +193,8 @@ html::before, body::before, body::after { content: none; }
 .controls { transition: opacity 900ms; }
 .resting { cursor: none; }
 .resting .controls { opacity: 0; pointer-events: none; }
+.to-standby { position: absolute; right: 16px; top: 16px; z-index: 3; }
+.to-standby svg { width: 18px; height: 18px; }
 
 @media (hover: hover) {
   .icon-button:hover, .views button:hover { color: var(--ink); }
