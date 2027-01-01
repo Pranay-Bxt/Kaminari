@@ -190,6 +190,9 @@ html::before, body::before, body::after { content: none; }
 #standby-dots button { width: 44px; height: 44px; display: grid; place-items: center; }
 #standby-dots button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: rgb(255 255 255 / 0.35); }
 #standby-dots [aria-current]::before { background: #fff; }
+.controls { transition: opacity 900ms; }
+.resting { cursor: none; }
+.resting .controls { opacity: 0; pointer-events: none; }
 
 @media (hover: hover) {
   .icon-button:hover, .views button:hover { color: var(--ink); }
