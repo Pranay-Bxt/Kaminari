@@ -681,6 +681,50 @@ class Window(tk.Tk):
             voice.use(None)
             self.show_google()
 
+    # Spotify
+
+    def show_spotify(self):
+        self.clear()
+        if spotify.connected():
+            self.label("Spotify is connected. Standby shows the song and its buttons.")
+            self.button("Disconnect Spotify", self.drop_spotify)
+        else:
+            def sign_in():
+                client = field.get().strip()
+                if not re.fullmatch(r"[0-9a-zA-Z]{32}", client):
+                    return self.say("That Client ID does not look right. It has 32 letters and numbers.")
+                webbrowser.open(spotify.begin(client))
+
+            def copy():
+                self.clipboard_clear()
+                self.clipboard_append(spotify.RETURN)
+                self.say("Copied. Paste it as the Redirect URI on Spotify's page.")
+            self.label("1. Make an app on Spotify's developer page. It is free and needs Premium.")
+            self.button("Open Spotify's developer page", lambda: webbrowser.open("https://developer.spotify.com/dashboard"))
+            self.label(f"2. Give it this Redirect URI:  {spotify.RETURN}")
+            self.button("Copy the Redirect URI", copy)
+            self.label("3. Paste the app's Client ID here. The Client secret is not needed.")
+            field = self.entry(sign_in)
+            field.insert(0, spotify.kept().get("client", ""))
+            self.button("Sign in with Spotify", sign_in)
+        self.button("Back", self.show_home, BG)
+        self.say(spotify.status)
+        self.watch_spotify(self.body.winfo_children()[0], spotify.connected(), spotify.status)
+
+    def watch_spotify(self, screen, was, told):
+        """Notices when the sign-in in the browser is done, until another screen replaces this one."""
+        if screen.winfo_exists():
+            if spotify.connected() != was:
+                return self.show_spotify()
+            if spotify.status != told:
+                self.say(spotify.status)
+            self.after(700, lambda: self.watch_spotify(screen, was, spotify.status))
+
+    def drop_spotify(self):
+        if messagebox.askyesno(NAME, "Disconnect Spotify? Standby stops showing the song until you sign in again."):
+            spotify.forget()
+            self.show_spotify()
+
 
 def command(text):
     data = load()
