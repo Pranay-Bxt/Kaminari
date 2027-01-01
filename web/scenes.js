@@ -1,11 +1,12 @@
 // The moving pictures of standby. Each one is a small program for the graphics chip that colours every dot.
-// uA is the stand's colour and uB the strip's, so a picture always matches the lights.
+// uA is the stand's colour and uB the strip's. The time is part of the picture: numbers made of light tubes.
 
 const SCENE_START = `#version 300 es
 precision highp float;
-uniform vec2 uSize;
-uniform float uTime, uFade;
+uniform vec2 uSize, uLit, uMove;
+uniform float uTime, uFade, uTube;
 uniform vec3 uA, uB;
+uniform sampler2D uField; // how far every place is from the nearest tube: red for the stand's, green for the strip's
 out vec4 dot_;
 
 float hash(vec2 p) {
@@ -23,15 +24,30 @@ float clouds(vec2 p) {
   for (int i = 0; i < 4; i++) { sum += noise(p) * size; p = mat2(1.6, 1.2, -1.2, 1.6) * p + 3.1; size *= 0.5; }
   return sum;
 }
+vec2 away(vec2 p) { return texture(uField, ((p - uMove) * uSize.y / uSize + 1.0) * 0.5).rg; }
+
+vec3 tube(float d, vec3 colour, float lit, float air) {
+  float strong = max(colour.r, max(colour.g, colour.b)), x = d / uTube;
+  vec3 hue = colour / max(strong, 0.001);
+  float glass = smoothstep(1.0, 0.8, x), hot = smoothstep(0.95, 0.15, x);
+  vec3 c = mix(hue * 0.9, mix(hue, vec3(1.0), 0.8) * 2.1, hot) * glass;
+  c += hue * (1.0 - glass) * (0.85 / (1.0 + x * x * 0.9) + 0.1 * exp(-d * 5.0)); // the glow right around it
+  c += hue * air * (0.5 * exp(-d * 3.4) + 0.16 * exp(-d * 1.1)); // and its light on the air
+  return c * strong * lit;
+}
+/** Both parts of the time. air is how much smoke or mist hangs at this place. */
+vec3 tubes(vec2 p, float air) {
+  vec2 d = away(p);
+  return tube(d.r, uA, uLit.x, air) + tube(d.g, uB, uLit.y, air);
+}
 vec3 scene(vec2 p);
 
 void main() {
   vec2 p = (gl_FragCoord.xy * 2.0 - uSize) / uSize.y; // 0,0 is the middle and the height runs from -1 to 1
   vec3 c = scene(p);
-  c = c / (1.0 + 0.45 * c); // no dot gets fully bright: kinder to the eyes and to the screen
-  c *= 1.0 - 0.28 * dot(p, p) / (1.0 + dot(p, p));
-  c += (hash(gl_FragCoord.xy + fract(uTime) * 61.0) - 0.5) / 160.0; // hides the steps in dark gradients
-  dot_ = vec4(max(c, 0.0) * uFade, 1.0);
+  c = c / (1.0 + 0.42 * c); // no dot gets fully bright: kinder to the eyes and to the screen
+  c += (hash(gl_FragCoord.xy + fract(uTime) * 61.0) - 0.5) / 110.0; // hides the steps in dark gradients
+  dot_ = vec4(pow(max(c, 0.0), vec3(0.94)) * uFade, 1.0);
 }
 `;
 const SCENES = {};
