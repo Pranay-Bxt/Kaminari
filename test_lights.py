@@ -121,6 +121,7 @@ with patch.object(lights, "connect", FakeBlaster), \
     assert status == 200 and "app.js" in text
     assert all(ask(path)[0] == 200 for path in ("/?from=home", "/kit.css", "/app.css", "/app.js", "/scanner.js", "/scenes.js", "/standby.js", "/digits.js", "/island.js", "/song.js", "/app.webmanifest"))
     shown = json.loads(ask("/state")[1])
+    assert shown.pop("version") == max(f.stat().st_mtime for f in lights.WEB.iterdir() if f.name in {name for name, _ in lights.ASSETS.values()}), "an open page reloads when this changes"
     assert shown["looks"]["Pink & Purple"] == ["Lamp pink", "Strip purple"] and shown["recent"][-1] == "Strip on"
     assert shown.keys() == {"looks", "buttons", "strip_on", "recent", "address"} and A not in json.dumps(shown), "no key, no signals"
     FakeBlaster.sent.clear()
