@@ -67,5 +67,10 @@ for (const b of $$("[data-song]", row)) {
     next = setTimeout(look, 500); // it takes Spotify a moment to change songs
   };
 }
-return {};
+setInterval(() => { if (running) line(); }, 1000);
+document.addEventListener("visibilitychange", look);
+return {
+  start() { running = true; look(); },
+  stop() { running = false; clearTimeout(next); },
+};
 })();
