@@ -81,6 +81,8 @@ Copy it again after you add looks. The phone and the laptop each remember whethe
 
 ## Standby
 
+![The time in pink and purple light behind a wet window](docs/standby.jpg)
+
 For a tablet or phone that stays on your desk. Press **Standby** in the Looks view, and the time is written in light: the hours in your stand's colour, the minutes in your strip's.
 
 - **Swipe** sideways for the timer. It chimes when it ends, and the clock shows how long is left.
