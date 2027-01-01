@@ -57,3 +57,10 @@ export class Program {
 export class Mesh {
   constructor(gl, { program }) { this.program = program; }
 }
+function textureOf(gl, { width = 1, height = 1, type = gl.UNSIGNED_BYTE, format = gl.RGBA, internalFormat = format, minFilter = gl.LINEAR, magFilter = gl.LINEAR } = {}) {
+  const texture = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texImage2D(gl.TEXTURE_2D, 0, internalFormat, width, height, 0, format, type, null);
+  for (const [what, value] of [["MIN_FILTER", minFilter], ["MAG_FILTER", magFilter], ["WRAP_S", gl.CLAMP_TO_EDGE], ["WRAP_T", gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, gl[`TEXTURE_${what}`], value);
+  return texture;
+}
