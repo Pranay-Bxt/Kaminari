@@ -334,6 +334,8 @@ class Phone(BaseHTTPRequestHandler):
             return self.reply(200, (WEB / file).read_bytes(), kind)
         if path == "/state":
             return self.reply(200, json.dumps(state()), "application/json")
+        if path == "/song":
+            return self.reply(200, json.dumps(spotify.song()), "application/json")
         if path == "/show" and self.show and self.client_address[0] == "127.0.0.1":
             self.show.set()
             return self.reply(200, "Shown.")
