@@ -128,3 +128,19 @@ def token():
         keep({**now, "refresh": answer["refresh_token"]})
     access.update(token=answer["access_token"], until=time.time() + answer["expires_in"])
     return access["token"]
+
+
+# ---------- The song ----------
+
+def call(path="", method="GET"):
+    global quiet_until
+    if time.time() < quiet_until:
+        raise Refused("Spotify asked for a short break. It comes back by itself.")
+    code, answer, headers = ask(PLAYER + path, method, token())
+    if code == 401:  # the pass stopped early: get a new one and try once more
+        access["until"] = 0
+        code, answer, headers = ask(PLAYER + path, method, token())
+    if code == 429:
+        quiet_until = time.time() + int(headers.get("Retry-After") or 30)
+        raise Refused("Spotify asked for a short break. It comes back by itself.")
+    return code, answer
