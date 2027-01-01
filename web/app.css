@@ -161,6 +161,7 @@ html::before, body::before, body::after { content: none; }
 @keyframes rise { from { transform: translateY(100%); } }
 @keyframes fade { from { opacity: 0; } }
 
+@font-face { font-family: Standby; src: url("/inter.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
 /* ---------- Standby: always dark, whatever the theme ---------- */
 #standby { position: fixed; inset: 0; z-index: 40; background: #020203; color: rgb(255 255 255 / 0.88); overflow: hidden; }
 #standby > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
