@@ -162,17 +162,18 @@ html::before, body::before, body::after { content: none; }
 @keyframes fade { from { opacity: 0; } }
 
 /* ---------- Standby: always dark, whatever the theme ---------- */
-#standby { position: fixed; inset: 0; z-index: 40; background: #050507; color: rgb(255 255 255 / 0.88); overflow: hidden; }
-#standby canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#standby { position: fixed; inset: 0; z-index: 40; background: #020203; color: rgb(255 255 255 / 0.88); overflow: hidden; }
+#standby > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 #screens { position: absolute; inset: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 #screens::-webkit-scrollbar { display: none; }
-.screen { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; display: grid; place-items: center; padding: 20px; }
-.wanders { text-align: center; transition: transform 6s ease-in-out; text-shadow: 0 2px 30px rgb(0 0 0 / 0.35); }
-#standby time { display: block; font-size: min(29vw, 52dvh); font-weight: 600; line-height: 0.95; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: #e6e6ea; }
+.screen { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+.wanders { position: relative; height: 100%; transition: transform 6s ease-in-out; }
+/* The picture writes the time. These letters are for screen readers, and for devices that cannot draw it. */
+#standby time { position: absolute; inset: 0; display: grid; place-items: center; font-size: min(28vw, 50dvh); font-weight: 600; font-variant-numeric: tabular-nums; opacity: 0; }
+#standby.plain time { opacity: 1; }
+.under { position: absolute; left: var(--side, 10vw); right: var(--side, 10vw); top: var(--under, 78dvh); }
+#clock .under { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 24px; margin-top: 5dvh; font-size: clamp(17px, 1.9vw, 27px); font-weight: 500; letter-spacing: -0.01em; color: rgb(255 255 255 / 0.7); font-variant-numeric: tabular-nums; }
 #timer time { font-size: min(25vw, 42dvh); }
-.date, .left { font-size: clamp(18px, 2.4vw, 30px); font-weight: 500; color: rgb(255 255 255 / 0.72); font-variant-numeric: tabular-nums; }
-.date { margin-top: 2.2vh; }
-.left { min-height: 1.5em; color: rgb(255 255 255 / 0.55); }
 #timer-line { height: 3px; margin: 3vh auto 0; width: 62%; border-radius: 3px; background: rgb(255 255 255 / 0.18); overflow: hidden; }
 #timer-line i { display: block; height: 100%; background: rgb(255 255 255 / 0.8); }
 .timer-row { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 4vh; }
@@ -182,7 +183,6 @@ html::before, body::before, body::after { content: none; }
 .round:disabled { opacity: 0.35; }
 #timer-reset { margin-left: 12px; }
 .standby-bar { position: absolute; z-index: 2; inset: calc(22px + env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) auto max(24px, env(safe-area-inset-left)); display: flex; align-items: flex-start; gap: 12px; }
-#standby-close { margin-left: auto; }
 #pictures:not([hidden]) { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
 #pictures button { min-height: 44px; padding: 0 16px; border-radius: 99px; font-size: 15px; font-weight: 500; background: rgb(20 20 26 / 0.6); border: 1px solid rgb(255 255 255 / 0.14); }
 #pictures [aria-pressed="true"] { background: rgb(255 255 255 / 0.9); color: #101014; }
