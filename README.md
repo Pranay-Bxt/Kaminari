@@ -85,18 +85,16 @@ Copy it again after you add looks. The phone and the laptop each remember whethe
 
 ## Standby
 
-![The time in pink and purple light behind a wet window](docs/standby.jpg)
+![A small clock and a song on glass, over slow rays of light](docs/standby.jpg)
 
-For a tablet or phone that stays on your desk. Press **Standby** in the Looks view, and the time is written in light: the hours in your stand's colour, the minutes in your strip's.
+For a tablet or phone that stays on your desk. Press **Standby** in the Looks view: a moving background fills the screen, with a small clock in one corner and the song in the other.
 
+- **The picture button** in the top left corner changes the background. There are six: Rays, Letters, Flux lines, Slats, Light tunnel and Ghost fibers. Each device remembers its own.
 - **Swipe** sideways for the timer. It chimes when it ends, and the clock shows how long is left.
 - **Touch the screen** to bring back the buttons. They fade after a few seconds.
-- **The picture button** in the top left corner changes the background: ember smoke, city rain, deep water or a northern lake. **Match my lights** follows your looks, even when you change them by voice.
 - **To close it,** press the cross, Escape or the back gesture.
 
-The screen only stays on at an **https address** (Tailscale can give you one) or on the device itself. Browsers do not allow it on plain `http://` addresses. Keep the tablet plugged in. The pictures are dark and everything moves a little every minute, to be kind to the screen.
-
-To add a picture of your own, write a `scene` in `web/scenes.js`, give it two colours in `OWN` in `web/standby.js`, and add a button for it in `web/index.html`.
+The screen only stays on at an **https address** (Tailscale can give you one) or on the device itself. Browsers do not allow it on plain `http://` addresses. Keep the tablet plugged in. The backgrounds draw 30 pictures a second to stay cool, and the clock moves a little every minute, to be kind to the screen.
 
 ### Spotify in standby
 
