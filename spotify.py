@@ -70,3 +70,16 @@ def ask(url, method="GET", token=None, form=None):
         return code, json.loads(body), headers
     except ValueError:
         return code, {}, headers  # the buttons answer with nothing, or with something that is not JSON
+
+
+# ---------- Signing in ----------
+
+def begin(client):
+    """The address of Spotify's page where you allow this."""
+    global asked, status
+    asked = {"client": client, "state": secrets.token_urlsafe(16), "proof": secrets.token_urlsafe(64)}
+    challenge = base64.urlsafe_b64encode(hashlib.sha256(asked["proof"].encode()).digest()).rstrip(b"=").decode()
+    status = "Waiting for you to allow it on Spotify's page..."
+    return f"{ACCOUNTS}/authorize?" + urlencode({
+        "client_id": client, "response_type": "code", "redirect_uri": RETURN, "scope": SCOPES,
+        "state": asked["state"], "code_challenge_method": "S256", "code_challenge": challenge})
