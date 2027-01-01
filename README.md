@@ -79,6 +79,15 @@ The laptop has to be awake with the app running. Closing the window does not sto
 
 Copy it again after you add looks. The phone and the laptop each remember whether the strip is on, so **Swap them** in the Strip view puts it right if they disagree.
 
+## Standby
+
+For a tablet or phone that stays on your desk. Press **Standby** in the Looks view for a full-screen clock over a slow moving picture.
+
+- **Swipe** sideways for the timer. It chimes when it ends, and the clock shows how long is left.
+- **Touch the screen** to bring back the buttons. They fade after a few seconds.
+- **The picture button** in the top left corner changes the background. **Match my lights** follows your looks, even when you change them by voice.
+- **To close it,** press the cross, Escape or the back gesture.
+
 ## Google Assistant
 
 Google cannot see remotes that were added with DIY, and it will not open a link on your own Wi-Fi. The way around it is [Sinric Pro](https://sinric.pro/), a service that shows home-made devices to Google Home. It is free for three devices, and this needs one.
