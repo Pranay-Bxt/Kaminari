@@ -175,7 +175,17 @@
   <div id="screens">
     <div class="screen"><div id="clock" class="wanders">
       <time></time>
-      <div class="under"><p class="date"></p><p class="left"></p></div>
+      <div class="under">
+        <p class="date"></p><p class="left"></p>
+        <div id="song" role="group" aria-label="Spotify" hidden>
+          <a id="song-cover" target="_blank" rel="noopener" aria-label="Open in Spotify" hidden><img alt=""></a>
+          <div id="song-words">
+            <p id="song-title"></p>
+            <p><svg class="spotify" aria-label="Spotify" role="img"><use href="#i-spotify"/></svg><span id="song-artist"></span></p>
+            <div id="song-line" aria-hidden="true"><i></i></div>
+          </div>
+        </div>
+      </div>
     </div></div>
     <div class="screen"><div id="timer" class="wanders" role="group" aria-label="Timer">
       <time></time>
