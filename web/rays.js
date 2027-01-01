@@ -32,3 +32,39 @@ void main() {
   float grain = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233)) + fract(uTime)) * 43758.5453); // hides steps in the dark parts
   colour = vec4(c + (grain - 0.5) / 255.0, 1.0);
 }`;
+
+export default (place) => {
+  const canvas = place.appendChild(document.createElement("canvas")), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false });
+  if (!gl) return () => {}; // then the background is simply dark
+  const program = gl.createProgram();
+  for (const [type, text] of [[gl.VERTEX_SHADER, WHOLE_SCREEN], [gl.FRAGMENT_SHADER, RAYS]]) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, text);
+    gl.compileShader(shader);
+    gl.attachShader(program, shader);
+  }
+  gl.linkProgram(program);
+  gl.useProgram(program);
+  const size = gl.getUniformLocation(program, "uSize"), at = gl.getUniformLocation(program, "uTime");
+  let time = 0, last = 0, next = null;
+  function draw() {
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(size, canvas.width, canvas.height);
+    gl.uniform1f(at, time);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  function step(now) {
+    time += last ? Math.min((now - last) / 1000, 0.1) : 0;
+    last = now;
+    draw();
+    next = soon(step);
+  }
+  const fit = new ResizeObserver(() => {
+    Object.assign(canvas, { width: place.clientWidth, height: place.clientHeight }); // soft light needs no finer dots
+    draw();
+  });
+  fit.observe(place);
+  if (!still) next = soon(step);
+  return () => { never(next); fit.disconnect(); };
+};
