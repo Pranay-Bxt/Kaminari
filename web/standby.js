@@ -370,6 +370,7 @@ function start() {
   tellTime();
   wakeControls();
   stayAwake();
+  song.start();
 }
 function stop() {
   if (!open) return;
@@ -378,6 +379,7 @@ function stop() {
   $("#root").inert = false;
   delete document.documentElement.dataset.standby;
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  song.stop();
   lock?.release();
   lock = null;
 }
