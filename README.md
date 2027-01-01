@@ -107,6 +107,8 @@ Standby can show the song that is playing, on any of your devices, with back, pl
 3. Copy the app's **Client ID** into Kaminari and click **Sign in with Spotify**.
 4. Allow it on Spotify's page, in a browser on the laptop itself.
 
+Kaminari never sees your Spotify password. The permission stays on the laptop in `data-spotify.json`, and you can take it back at any time on your Spotify account page. Anyone on your Wi-Fi who opens the page can see the song and use its three buttons.
+
 ## Google Assistant
 
 Google cannot see remotes that were added with DIY, and it will not open a link on your own Wi-Fi. The way around it is [Sinric Pro](https://sinric.pro/), a service that shows home-made devices to Google Home. It is free for three devices, and this needs one.
