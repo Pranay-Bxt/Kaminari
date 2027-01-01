@@ -90,6 +90,8 @@ For a tablet or phone that stays on your desk. Press **Standby** in the Looks vi
 
 The screen only stays on at an **https address** (Tailscale can give you one) or on the device itself. Browsers do not allow it on plain `http://` addresses. Keep the tablet plugged in. The pictures are dark and the clock moves a little every minute, to be kind to the screen.
 
+To add a picture of your own, write a `scene` in `web/scenes.js`, give it two colours in `OWN` in `web/standby.js`, and add a button for it in `web/index.html`.
+
 ## Google Assistant
 
 Google cannot see remotes that were added with DIY, and it will not open a link on your own Wi-Fi. The way around it is [Sinric Pro](https://sinric.pro/), a service that shows home-made devices to Google Home. It is free for three devices, and this needs one.
