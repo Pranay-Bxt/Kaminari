@@ -67,3 +67,10 @@ function textureOf(gl, { width = 1, height = 1, type = gl.UNSIGNED_BYTE, format 
 export class Texture {
   constructor(gl) { this.texture = textureOf(gl); }
 }
+export class RenderTarget {
+  constructor(gl, options) {
+    Object.assign(this, { width: options.width, height: options.height, buffer: gl.createFramebuffer(), texture: { texture: textureOf(gl, options) } });
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.buffer);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.texture.texture, 0);
+  }
+}
