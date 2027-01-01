@@ -106,3 +106,25 @@ def finish(query):
         access.update(token=answer["access_token"], until=time.time() + answer["expires_in"])
         seen.update(at=0, song=None)
         status = "Connected."
+
+
+def token():
+    """A pass for the next request. One lasts an hour, then the kept permission gets a new one."""
+    if time.time() < access["until"] - 60:
+        return access["token"]
+    now = kept()
+    if not now.get("refresh"):
+        raise Refused("Spotify is not connected.")
+    code, answer, _ = ask(f"{ACCOUNTS}/api/token", "POST", form={
+        "grant_type": "refresh_token", "refresh_token": now["refresh"], "client_id": now["client"]})
+    if code == 400 and answer.get("error") == "invalid_grant":
+        forget()
+        raise Refused("Spotify wants you to sign in again, in the mapping window.")
+    if answer.get("error") == "invalid_client":
+        raise Refused("Spotify does not know this Client ID any more.")
+    if code != 200:
+        raise Refused("Spotify does not answer right now.")
+    if answer.get("refresh_token"):  # often a new one, and then the old one stops working
+        keep({**now, "refresh": answer["refresh_token"]})
+    access.update(token=answer["access_token"], until=time.time() + answer["expires_in"])
+    return access["token"]
