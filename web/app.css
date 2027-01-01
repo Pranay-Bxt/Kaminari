@@ -198,6 +198,8 @@ html::before, body::before, body::after { content: none; }
 #song-words p:nth-child(2) { display: flex; align-items: center; gap: 9px; margin-top: 4px; font-size: clamp(15px, 1.4vw, 19px); }
 #song-artist { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .spotify { flex: none; width: 21px; height: 21px; fill: rgb(255 255 255 / 0.85); stroke: none; }
+#song-line { height: 2px; max-width: 420px; margin-top: 12px; border-radius: 2px; background: rgb(255 255 255 / 0.14); }
+#song-line i { display: block; height: 100%; border-radius: 2px; background: rgb(255 255 255 / 0.8); }
 #song-buttons { flex: none; display: flex; align-items: center; gap: 12px; }
 #song-buttons .big { width: 64px; height: 64px; }
 #song-buttons svg { fill: currentColor; }
