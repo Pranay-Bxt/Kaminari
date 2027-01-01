@@ -83,3 +83,26 @@ def begin(client):
     return f"{ACCOUNTS}/authorize?" + urlencode({
         "client_id": client, "response_type": "code", "redirect_uri": RETURN, "scope": SCOPES,
         "state": asked["state"], "code_challenge_method": "S256", "code_challenge": challenge})
+
+
+def finish(query):
+    """Spotify sent the browser back to the laptop: swaps the code in the address for the permission."""
+    global asked, status
+    got, now = {k: v[0] for k, v in parse_qs(query).items()}, asked
+    if not now or not secrets.compare_digest(got.get("state", "").encode(), now["state"].encode()):
+        raise Refused("This sign-in was not started from Kaminari, or it is too old. Start it again there.")
+    asked = None
+    if "code" not in got:
+        status = "You did not allow it on Spotify's page."
+        raise Refused(status)
+    code, answer, _ = ask(f"{ACCOUNTS}/api/token", "POST", form={
+        "grant_type": "authorization_code", "code": got["code"], "redirect_uri": RETURN,
+        "client_id": now["client"], "code_verifier": now["proof"]})
+    if code != 200:
+        status = f"Spotify did not accept the sign-in: {answer.get('error_description') or code}"
+        raise Refused(status)
+    with lock:
+        keep({"client": now["client"], "refresh": answer["refresh_token"]})
+        access.update(token=answer["access_token"], until=time.time() + answer["expires_in"])
+        seen.update(at=0, song=None)
+        status = "Connected."
