@@ -20,5 +20,16 @@ function there() {
   el.style.setProperty("--top", `${top - 48}px`);
   return true;
 }
+function light(lamp, now) {
+  const tube = $(`.${lamp}`, el);
+  tube.classList.toggle("fx", isEffect(now));
+  tube.classList.toggle("dark", now?.on === false);
+  const colour = glowOf(now) ?? "#555";
+  el.style.setProperty(`--${lamp.toLowerCase()}`, isEffect(now) ? "#b06bff" : colour);
+}
+const wordsOf = (now) => {
+  const [a, b] = LAMPS.map((lamp) => wordOf(now[lamp]));
+  return a === b ? `Both lights ${a === "Effect" ? "on an effect" : a.toLowerCase()}` : `${a} and ${b.toLowerCase()}`;
+};
 return { there, wait, show, close };
 })();
