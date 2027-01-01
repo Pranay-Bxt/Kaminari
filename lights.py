@@ -338,6 +338,12 @@ class Phone(BaseHTTPRequestHandler):
             return self.reply(200, json.dumps(spotify.song()), "application/json")
         if path.startswith("/song/"):
             return self.press_song(path.removeprefix("/song/"))
+        if path == "/callback":
+            try:
+                spotify.finish(urlsplit(self.path).query)
+                return self.reply(200, "Spotify is connected. You can close this tab.")
+            except (spotify.Refused, OSError) as e:
+                return self.reply(400, str(e))
         if path == "/show" and self.show and self.client_address[0] == "127.0.0.1":
             self.show.set()
             return self.reply(200, "Shown.")
