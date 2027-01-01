@@ -102,3 +102,30 @@ vec3 scene(vec2 p) {
   }
   return city(p + bend) * (1.0 + 0.9 * min(length(bend) * 4.0, 1.0)) + shine * 0.34 * mix(uA, vec3(1.0), 0.6);
 }`;
+
+// Ocean Eyes: looking up through deep water.
+SCENES.ocean = `
+vec3 scene(vec2 p) {
+  float t = uTime * 0.11, high = smoothstep(-1.3, 1.15, p.y);
+  vec3 sea = mix(uA, uB, 0.5), pale = mix(sea, vec3(0.75, 0.95, 1.0), 0.45);
+  vec3 c = sea * mix(0.025, 0.36, high * high);
+  // Light falling in from above
+  vec2 from = p - vec2(-0.45, 2.3);
+  float turn = atan(from.x, -from.y);
+  float beams = noise(vec2(turn * 10.0, t * 0.5)) * noise(vec2(turn * 23.0 + 4.0, t * 0.8 + 9.0));
+  c += pale * beams * 0.85 * high;
+  // The net of light under moving waves
+  vec2 q = vec2(p.x, (p.y - 1.5) * 1.9) * 1.7;
+  q += 0.55 * vec2(noise(q * 1.1 + t), noise(q * 1.1 - t + 7.0));
+  float a = 1.0 - abs(2.0 * noise(q * 1.8 + vec2(t, t * 0.6)) - 1.0), b = 1.0 - abs(2.0 * noise(q * 2.3 - vec2(t * 0.7, t) + 5.0) - 1.0);
+  c += pale * pow(a * b, 5.0) * 1.25 * smoothstep(-0.25, 1.0, p.y);
+  // Specks floating up
+  for (int i = 0; i < 2; i++) {
+    float n = float(i);
+    vec2 g = p * (3.5 + n * 3.0) + vec2(0.25 * sin(uTime * 0.07 + n), -uTime * (0.05 + 0.03 * n)), id = floor(g);
+    float h = hash(id + n * 13.0);
+    vec2 at = 0.5 + (vec2(h, hash(id + 6.0)) - 0.5) * 0.7;
+    c += pale * smoothstep(0.05 + 0.05 * h, 0.0, length(g - id - at)) * step(0.5, h) * (0.35 + 0.3 * sin(uTime * 0.4 + h * 30.0));
+  }
+  return c;
+}`;
