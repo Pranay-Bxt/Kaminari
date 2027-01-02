@@ -201,6 +201,7 @@ The device is its name in Google Home, a dash, and its room, spelled exactly the
 | `web/album.js`, `test_album.mjs` | The colours of a cover, and their test (`node test_album.mjs`) |
 | `web/calm.js`, `web/tiny-gl.js` | What the backgrounds share |
 | `web/island.js` | The Dynamic Island message |
+| `livecard.py`, `docs/looks/` | The lasting card in the real Dynamic Island, and its pictures |
 | `family.py`, `presets.py` | Ready-made buttons and looks |
 | `phone.py`, `copy_to_phone.py` | The iPhone version without a laptop |
 | `voice.py` | Google Assistant, through Sinric Pro |
