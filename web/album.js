@@ -33,3 +33,17 @@ const hex = ({ hue, strong }, light) => {
   };
   return `#${part(0)}${part(8)}${part(4)}`;
 };
+/** The album's colours from dark to light, or nothing when the cover cannot be read. */
+export async function albumColours(cover) {
+  if (!cover) return null;
+  const picture = Object.assign(new Image(), { crossOrigin: "anonymous", src: cover });
+  try {
+    await picture.decode();
+    const pen = Object.assign(document.createElement("canvas"), { width: SMALL, height: SMALL }).getContext("2d");
+    pen.drawImage(picture, 0, 0, SMALL, SMALL);
+    const [main, second] = coloursIn(pen.getImageData(0, 0, SMALL, SMALL).data);
+    return { deep: hex(main, 0.3), main: hex(main, 0.5), soft: hex(main, 0.72), pale: hex(main, 0.93), second: hex(second, second === main ? 0.62 : 0.5) };
+  } catch {
+    return null;
+  }
+}
