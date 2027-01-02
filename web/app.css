@@ -262,33 +262,29 @@ html::before, body::before, body::after { content: none; }
 .to-standby { position: absolute; right: 16px; top: 16px; z-index: 3; }
 .to-standby svg { width: 18px; height: 18px; }
 
-/* ---------- A look's message on an iPhone with a Dynamic Island: a slim pill while sending, then a card ----------
-   iOS blurs everything in the top 97px or so, and a page cannot switch that off. So it comes out of the island
-   and opens below the blur and the header. */
-#island { --move: cubic-bezier(0.3, 0, 0.1, 1); position: fixed; z-index: 60; left: 50%; top: var(--top, 14px); width: 125px; height: 37px; translate: -50% 0; border-radius: 22px; overflow: clip; background: #000; color: #fff; opacity: 0; visibility: hidden; pointer-events: none; transition: width 380ms var(--move), height 380ms var(--move), translate 380ms var(--move), border-radius 380ms, opacity 160ms 180ms, visibility 0s 380ms; }
-#island[data-at] { --move: cubic-bezier(0.2, 1.1, 0.4, 1); opacity: 1; visibility: visible; translate: -50% 116px; box-shadow: 0 10px 34px rgb(0 0 0 / 0.34), inset 0 0 0 0.5px rgb(255 255 255 / 0.14); transition-duration: 520ms, 520ms, 520ms, 520ms, 120ms, 0s; transition-delay: 0s; }
-#island[data-at="small"] { width: 236px; height: 44px; }
-#island[data-at="big"] { width: min(370px, calc(100vw - 24px)); height: 88px; border-radius: 30px; }
-#island > * { position: absolute; transition: opacity 220ms, translate 520ms var(--move), scale 520ms var(--move); }
-#island .mark { left: 13px; top: 11px; width: 22px; height: 22px; }
-#island .ring { right: 13px; top: 12px; width: 20px; height: 20px; border-radius: 50%; border: 2.5px solid rgb(255 255 255 / 0.18); border-top-color: #ffd426; animation: turn 800ms linear infinite; }
-#island .shot { left: 14px; top: 14px; width: 82px; height: 60px; border-radius: 16px; overflow: hidden; opacity: 0; scale: 0.6; }
+/* ---------- A look's message in the app on an iPhone's Home Screen: one card at the very top ----------
+   iOS blurs what a page shows behind the status bar. An icon added with today's index.html starts below the bar,
+   so the card lies over the header. Older icons still reach behind it: there the card opens below the header. */
+#island { --move: cubic-bezier(0.3, 0, 0.1, 1); position: fixed; z-index: 60; left: 50%; top: var(--top, 6px); width: min(386px, calc(100vw - 16px)); height: 88px; translate: -50% calc(-100% - 20px); scale: 0.92; border-radius: 32px; overflow: clip; background: #000; color: #fff; opacity: 0; visibility: hidden; pointer-events: none; transition: translate 340ms var(--move), scale 340ms var(--move), opacity 200ms 140ms, visibility 0s 340ms; }
+#island[data-at] { --move: cubic-bezier(0.2, 1.1, 0.4, 1); translate: -50% 0; scale: 1; opacity: 1; visibility: visible; box-shadow: 0 12px 38px rgb(0 0 0 / 0.38), inset 0 0 0 0.5px rgb(255 255 255 / 0.14); transition-duration: 520ms, 520ms, 120ms, 0s; transition-delay: 0s; }
+#island > * { position: absolute; }
+#island .shot { left: 14px; top: 14px; width: 82px; height: 60px; border-radius: 18px; overflow: hidden; }
 #island .shot svg { display: block; width: 100%; height: 100%; }
-#island p { left: 44px; top: 10px; max-width: 150px; transform-origin: 0 50%; }
-#island b { display: block; font-size: 16px; font-weight: 600; line-height: 24px; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#island span { display: block; font-size: 14px; line-height: 20px; color: rgb(255 255 255 / 0.6); white-space: nowrap; opacity: 0; transition: opacity 260ms 120ms; }
-#island .tube { --c: var(--stand); border-radius: 9px; background: #fff; opacity: 0; scale: 0.5; }
-#island .Stand { right: 72px; top: 22px; width: 4px; height: 44px; }
-#island .Strip { --c: var(--strip); right: 22px; top: 42px; width: 38px; height: 4px; }
+#island p { left: 110px; right: 92px; top: 21px; }
+#island b { display: block; font-size: 17px; font-weight: 600; line-height: 24px; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#island span { display: block; font-size: 14px; line-height: 20px; color: rgb(255 255 255 / 0.6); white-space: nowrap; }
+#island .ring { right: 30px; top: 32px; width: 24px; height: 24px; border-radius: 50%; border: 2.5px solid rgb(255 255 255 / 0.18); border-top-color: #ffd426; animation: turn 800ms linear infinite; transition: opacity 200ms, scale 300ms; }
+#island .tube { --c: var(--stand); border-radius: 9px; background: #fff; opacity: 0; transition: opacity 200ms; }
+#island .Stand { right: 74px; top: 22px; width: 4px; height: 44px; }
+#island .Strip { --c: var(--strip); right: 24px; top: 42px; width: 38px; height: 4px; }
 #island .fx { background: linear-gradient(var(--along, to bottom), var(--rainbow)); }
 #island .fx.Strip { --along: to right; }
-#island[data-at="big"] :is(.mark, .ring) { opacity: 0; scale: 0.6; }
-#island[data-at="big"] .shot { opacity: 1; scale: 1; }
-#island[data-at="big"] p { translate: 66px 11px; }
-#island[data-at="big"] span { opacity: 1; }
-#island[data-at="big"] .tube { opacity: 1; scale: 1; box-shadow: 0 0 4px var(--c), 0 0 12px var(--c), 0 0 22px var(--c); animation: strike 620ms 160ms backwards; }
+#island[data-at="on"] .ring { opacity: 0; scale: 0.5; }
+#island[data-at="on"] .tube { opacity: 1; box-shadow: 0 0 4px var(--c), 0 0 12px var(--c), 0 0 22px var(--c); animation: strike 620ms 100ms backwards; }
 #island .tube.dark { background: #3a3a40; box-shadow: none !important; animation: none !important; }
 @keyframes turn { to { rotate: 360deg; } }
+/* iOS paints the status bar in the page's colour, so standby makes that black too. */
+html:has(#standby:not([hidden])), html:has(#standby:not([hidden])) body { background: #000; }
 @keyframes strike { 0%, 30% { opacity: 0.15; box-shadow: none; } 38%, 48% { opacity: 1; } 55%, 64% { opacity: 0.3; } }
 
 @media (hover: hover) {
