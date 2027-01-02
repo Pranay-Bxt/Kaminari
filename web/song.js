@@ -77,6 +77,7 @@ for (const b of $$("[data-song]", row)) {
 setInterval(() => { if (running) line(); }, 1000);
 document.addEventListener("visibilitychange", look);
 return {
+  get cover() { return now?.cover; },
   start() { running = true; look(); },
   stop() { running = false; clearTimeout(next); },
 };
