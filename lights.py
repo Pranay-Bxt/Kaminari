@@ -29,6 +29,7 @@ import tinytuya
 from tinytuya.Contrib.IRRemoteControlDevice import IRRemoteControlDevice
 from tuya_sharing import LoginControl, Manager
 
+import livecard
 import spotify
 import voice
 
@@ -213,6 +214,7 @@ def press(name):
 
     with_blaster(send)
     recent.append(name)
+    livecard.show(name, steps)
 
 
 def note(line):
