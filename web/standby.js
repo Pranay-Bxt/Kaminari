@@ -61,6 +61,7 @@ album.onclick = () => {
   try { localStorage.setItem("album", fromAlbum ? "on" : "off"); } catch {}
   paint();
 };
+document.addEventListener("cover", () => { if (open && fromAlbum) paint(); });
 for (const b of $$("[data-picture]", choices)) {
   b.onclick = () => {
     if (picked === b.dataset.picture) return;
