@@ -262,11 +262,12 @@ html::before, body::before, body::after { content: none; }
 .to-standby { position: absolute; right: 16px; top: 16px; z-index: 3; }
 .to-standby svg { width: 18px; height: 18px; }
 
-/* ---------- Dynamic Island: starts exactly as big as the real one, so it seems to grow ---------- */
-#island { --out: cubic-bezier(0.3, 0, 0.1, 1); position: fixed; z-index: 60; left: 50%; top: var(--top, 14px); width: 125px; height: 37px; translate: -50% 0; border-radius: 44px; overflow: clip; overflow-clip-margin: 80px; background: #000; color: #fff; text-align: center; visibility: hidden; pointer-events: none; transition: width 420ms var(--out), height 420ms var(--out), box-shadow 420ms, visibility 0s 420ms; }
-#island[data-at] { --out: cubic-bezier(0.2, 1.25, 0.4, 1); visibility: visible; transition-duration: 560ms, 560ms, 700ms, 0s; transition-delay: 0s; }
+/* ---------- Dynamic Island: starts exactly as big as the real one, then drops out of it ----------
+   iOS blurs everything in the top 97px or so, and a page cannot switch that off. So the message opens below it and below the header. */
+#island { --out: cubic-bezier(0.3, 0, 0.1, 1); position: fixed; z-index: 60; left: 50%; top: var(--top, 14px); width: 125px; height: 37px; translate: -50% 0; border-radius: 44px; overflow: clip; overflow-clip-margin: 80px; background: #000; color: #fff; text-align: center; visibility: hidden; pointer-events: none; transition: width 420ms var(--out), height 420ms var(--out), translate 420ms var(--out), box-shadow 420ms, visibility 0s 420ms; }
+#island[data-at] { --out: cubic-bezier(0.2, 1.25, 0.4, 1); visibility: visible; translate: -50% 114px; transition-duration: 560ms, 560ms, 560ms, 700ms, 0s; transition-delay: 0s; }
 @supports (transition-timing-function: linear(0, 1)) {
-  #island[data-at] { --out: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.104 24%, 1.11, 1.099 30.8%, 1.02 41.4%, 0.99 48.8%, 0.987 54.6%, 1); transition-duration: 760ms, 760ms, 700ms, 0s; }
+  #island[data-at] { --out: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.104 24%, 1.11, 1.099 30.8%, 1.02 41.4%, 0.99 48.8%, 0.987 54.6%, 1); transition-duration: 760ms, 760ms, 760ms, 700ms, 0s; }
 }
 #island[data-at="small"] { width: 214px; }
 #island[data-at="big"] { width: min(372px, calc(100vw - 24px)); height: 118px; box-shadow: -34px 12px 70px -18px var(--stand), 34px 12px 70px -18px var(--strip); }
