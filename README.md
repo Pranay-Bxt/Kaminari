@@ -71,7 +71,7 @@ The laptop has to be awake with the app running. Closing the window does not sto
 
 ### The Dynamic Island
 
-In the app on an iPhone's **Home Screen**, a look's message is a big card at the very top: your room in its new light, a turning ring while it is being sent, then both lights come on. It shows for a few seconds while the app is open.
+In the app on an iPhone's **Home Screen**, a look's message is a big card at the very top: your room in its new light, a turning ring while it is being sent, then both lights come on. It looks like one shape with the island, shrinks to a small pill after a moment and is gone, like the phone's own message for silent mode. It only shows while the app is open.
 
 If the card opens lower, under the header, the icon is from before this change: delete it and use **Share > Add to Home Screen** again. iOS only reads that setting when the icon is added. Apps that reach behind the status bar get blurred there, so the page now starts below it.
 
