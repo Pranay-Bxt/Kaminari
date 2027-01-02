@@ -4,14 +4,17 @@ import tempfile
 import threading
 import urllib.error
 import urllib.request
+from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import livecard
 import lights
 
 lights.DATA = Path(tempfile.mkdtemp()) / "data.json"
 lights.PHONE_LOG = lights.DATA.with_name("phone-log.txt")
+livecard.KEPT = lights.DATA.with_name("data-livecard.json")  # never the real key: these tests press looks
 lights.GAP = 0
 
 names = ["Pink & Purple", "Pink", "Lights Off"]
@@ -286,6 +289,56 @@ def test_voice():
 test_voice()
 
 
+def test_livecard():
+    """A pretend PushWard gets the real cards. The pretend key never leaves this laptop."""
+    got = []
+
+    class Pretend(BaseHTTPRequestHandler):
+        def do_PATCH(self):
+            got.append((self.path, self.headers["Authorization"], json.loads(self.rfile.read(int(self.headers["Content-Length"])))))
+            self.send_response(401 if "bad" in self.headers["Authorization"] else 200)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+        def log_message(self, *_):
+            pass
+    server = lights.Server(("127.0.0.1", 0), Pretend)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    livecard.CARD = f"http://127.0.0.1:{server.server_port}/kaminari"
+
+    def press(name, steps):
+        livecard.show(name, steps)
+        for t in threading.enumerate():
+            if t.name.endswith("(send)"):
+                t.join()
+    moon = ["Stand on", "Strip on", "Stand blue", "Strip red"]
+    press("Blood Moon", moon)
+    assert not got  # no key, nothing sent
+    livecard.use("hlk_pretend_key")
+    press("Blood Moon", moon)
+    path, secret, card = got.pop()
+    assert path.endswith("?upsert=true") and secret == "Bearer hlk_pretend_key" and card["state"] == "ongoing"
+    assert card["content"]["media_title"] == "Blood Moon" and card["content"]["subtitle"] == "Blue and red"
+    assert card["content"]["image_url"].endswith("/blood-moon.jpg") and livecard.status == "Blood Moon is on your iPhone."
+    press("Mine", ["Stand green", "Strip yellow"])
+    assert got.pop()[2]["content"]["image_url"] is None
+    press("Sakura Storm", ["Stand on", "Strip on", "Stand mode+", "Strip pink"])
+    assert got.pop()[2]["content"]["subtitle"] == "Effect and pink"
+    for name, steps in (("Stand blue", ["Stand blue"]), ("Stand brightness 2", ["Stand dimmer", "Stand brighter"]), ("Strip off", ["Strip off"])):
+        press(name, steps)  # one light only: the card stays as it is
+    assert not got
+    press("All off", ["Stand off", "Strip off"])
+    assert got.pop()[2] == {"state": "ended", "dismissal_ttl": 0}
+    livecard.use("hlk_bad_key")
+    press("Blood Moon", moon)
+    assert "does not know this key" in livecard.status
+    livecard.use(None)
+    assert not livecard.KEPT.exists()
+    for name, (picture, _) in livecard.ROOMS.items():
+        assert not (Path(lights.__file__).parent / "docs").exists() or (Path(lights.__file__).parent / "docs/looks" / f"{picture}.jpg").exists(), name
+    server.shutdown()
+
+
 def test_spotify():
     """A pretend Spotify talks to the real sign-in, the real buttons and the page's own addresses."""
     import tempfile
@@ -387,3 +440,5 @@ def test_spotify():
 
 
 test_spotify()
+test_livecard()
+print("livecard ok")
