@@ -71,9 +71,9 @@ The laptop has to be awake with the app running. Closing the window does not sto
 
 ### The Dynamic Island
 
-In the app on an iPhone's **Home Screen**, a look's message is a big card at the very top: your room in its new light, a turning ring while it is being sent, then both lights come on. It looks like one shape with the island, shrinks to a small pill after a moment and is gone, like the phone's own message for silent mode. It only shows while the app is open.
+In the app on the **Home Screen** of an iPhone with a Dynamic Island, a look's message grows out of the island and over the header: your room in its new light, a turning ring while it is being sent, then both lights come on. After a moment it shrinks back around the island, with one light on each side, and is gone. It only shows while the app is open, because a web page cannot use the real island.
 
-If the card opens lower, under the header, the icon is from before this change: delete it and use **Share > Add to Home Screen** again. iOS only reads that setting when the icon is added. Apps that reach behind the status bar get blurred there, so the page now starts below it.
+If you get a plain message instead, delete the icon and use **Share > Add to Home Screen** again. iOS only reads the setting that lets the page reach behind the clock when the icon is added.
 
 **To keep the look there all the time,** in the real island and on the Lock Screen, Kaminari can send it to [PushWard](https://pushward.app), a free iPhone app that shows what other programs send it (iOS 26 or later):
 
