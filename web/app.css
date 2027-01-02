@@ -264,7 +264,10 @@ html::before, body::before, body::after { content: none; }
 
 /* ---------- A look's message in the app on an iPhone's Home Screen: one card at the very top ----------
    iOS blurs what a page shows behind the status bar. An icon added with today's index.html starts below the bar,
-   so the card lies over the header. Older icons still reach behind it: there the card opens below the header. */
+   so the card lies over the header. Older icons still reach behind it: there the card opens below the header.
+   iOS paints the strip around the island in the page's colour. While a message shows, that is black, and the card
+   slides out of it: the strip, the island and the card look like one shape. At the end it shrinks to a small pill,
+   like the phone's own message for silent mode, and slips back in. */
 #island { --move: cubic-bezier(0.3, 0, 0.1, 1); position: fixed; z-index: 60; left: 50%; top: var(--top, 6px); width: min(386px, calc(100vw - 16px)); height: 88px; translate: -50% calc(-100% - 20px); scale: 0.92; border-radius: 32px; overflow: clip; background: #000; color: #fff; opacity: 0; visibility: hidden; pointer-events: none; transition: translate 340ms var(--move), scale 340ms var(--move), opacity 200ms 140ms, visibility 0s 340ms; }
 #island[data-at] { --move: cubic-bezier(0.2, 1.1, 0.4, 1); translate: -50% 0; scale: 1; opacity: 1; visibility: visible; box-shadow: 0 12px 38px rgb(0 0 0 / 0.38), inset 0 0 0 0.5px rgb(255 255 255 / 0.14); transition-duration: 520ms, 520ms, 120ms, 0s; transition-delay: 0s; }
 #island > * { position: absolute; }
@@ -283,8 +286,28 @@ html::before, body::before, body::after { content: none; }
 #island[data-at="on"] .tube { opacity: 1; box-shadow: 0 0 4px var(--c), 0 0 12px var(--c), 0 0 22px var(--c); animation: strike 620ms 100ms backwards; }
 #island .tube.dark { background: #3a3a40; box-shadow: none !important; animation: none !important; }
 @keyframes turn { to { rotate: 360deg; } }
-/* iOS paints the status bar in the page's colour, so standby makes that black too. */
-html:has(#standby:not([hidden])), html:has(#standby:not([hidden])) body { background: #000; }
+#island[data-at] { transition-property: translate, scale, opacity, visibility, width, height, border-radius; transition-duration: 520ms, 520ms, 120ms, 0s, 520ms, 520ms, 520ms; }
+#island[data-at] > :is(.shot, p, .mark, .tube) { transition: opacity 200ms, inset 520ms var(--move), width 520ms var(--move), height 520ms var(--move), scale 520ms var(--move); }
+#island .mark { left: 18px; top: 7px; width: 24px; height: 24px; opacity: 0; scale: 0.5; }
+#island.joined { top: 0; width: 100%; height: 98px; border-radius: 0 0 44px 44px; translate: -50% -100%; scale: 1; opacity: 1; }
+#island.joined[data-at] { translate: -50% 0; box-shadow: 0 14px 40px rgb(0 0 0 / 0.36); }
+#island.joined .shot { left: 24px; top: 12px; }
+#island.joined p { left: 122px; right: 104px; top: 19px; }
+#island.joined .ring { right: 40px; top: 30px; }
+#island.joined .Stand { right: 84px; top: 20px; }
+#island.joined .Strip { right: 34px; top: 40px; }
+#island:is([data-at="small"], [data-at="away"]) { width: 230px; height: 40px; border-radius: 20px; }
+#island:is([data-at="small"], [data-at="away"]).joined { border-radius: 0 0 20px 20px; box-shadow: none; }
+#island:is([data-at="small"], [data-at="away"]) .mark { opacity: 1; scale: 1; }
+#island:is([data-at="small"], [data-at="away"]) :is(.shot, p, .ring) { opacity: 0; scale: 0.5; }
+#island:is([data-at="small"], [data-at="away"]) .tube { opacity: 1; box-shadow: 0 0 4px var(--c), 0 0 10px var(--c); }
+#island:is([data-at="small"], [data-at="away"]) .Stand { right: 48px; top: 9px; height: 20px; }
+#island:is([data-at="small"], [data-at="away"]) .Strip { right: 20px; top: 17px; width: 20px; }
+#island[data-at="away"], #island.joined[data-at="away"] { --move: cubic-bezier(0.3, 0, 0.1, 1); translate: -50% -100%; transition-duration: 340ms, 340ms, 200ms, 0s, 340ms, 340ms, 340ms; }
+#island[data-at="away"]:not(.joined) { opacity: 0; }
+/* The strip is black for a message and for standby. The background behind the page keeps the theme's colour. */
+html.island-open, html.island-open body, html:has(#standby:not([hidden])), html:has(#standby:not([hidden])) body { background: #000; }
+#scanner { background: var(--paper); }
 @keyframes strike { 0%, 30% { opacity: 0.15; box-shadow: none; } 38%, 48% { opacity: 1; } 55%, 64% { opacity: 0.3; } }
 
 @media (hover: hover) {
