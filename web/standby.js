@@ -16,6 +16,9 @@ const PICTURES = { // the file that draws it, and its settings
   "light-tunnel": { cableColor: "#931818", tunnelColor: "#911a1a", pulseColor: "#b02424" },
   "ghost-fibers": { glowColor: "#62106d", lineColor: "#ffffff", secondaryColor: "#2836c9", sparkle: 1.2, particles: 1.6, depthOfField: 1.7, density: 0.7, thickness: 1.3, focusDepth: -0.45, brightness: 0.75 },
 };
+const IN_ALBUM = { // the same settings in the colours of the song's cover
+  rays: ({ main, second }) => ({ main, second }),
+};
 const place = $("#picture"), choices = $("#pictures"), chooser = $("#standby-picture");
 let picked = "rays", turn = 0;
 try {
