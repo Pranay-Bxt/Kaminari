@@ -293,7 +293,7 @@ ASSETS = {"/": ("index.html", "text/html"), "/kit.css": ("kit.css", "text/css"),
           "/standby.js": ("standby.js", "text/javascript"), "/glass.js": ("glass.js", "text/javascript"),
           "/flip.js": ("flip.js", "text/javascript"), "/inter.woff2": ("inter.woff2", "font/woff2"), "/pictures.webp": ("pictures.webp", "image/webp"),
           **{f"/{name}.js": (f"{name}.js", "text/javascript") for name in (
-              "album", "calm", "tiny-gl", "rays", "gradient-ascii", "flux-lines", "micro-slats", "light-tunnel", "ghost-fibers")},
+              "album", "calm", "focus", "tiny-gl", "rays", "gradient-ascii", "flux-lines", "micro-slats", "light-tunnel", "ghost-fibers")},
           "/island.js": ("island.js", "text/javascript"), "/song.js": ("song.js", "text/javascript"), "/scanner.js": ("scanner.js", "text/javascript"), "/icon.png": ("icon.png", "image/png"),
           "/app.webmanifest": ("app.webmanifest", "application/manifest+json")}
 
