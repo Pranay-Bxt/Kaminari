@@ -97,6 +97,8 @@ For a tablet or phone that stays on your desk. Press **Standby** in the Looks vi
 
 ![The six backgrounds](docs/standby-backgrounds.jpg)
 
+![The timer, with the edges of the screen rushing past](docs/standby-timer.jpg)
+
 The screen only stays on at an **https address** (Tailscale can give you one) or on the device itself. Browsers do not allow it on plain `http://` addresses. Keep the tablet plugged in. The backgrounds draw 30 pictures a second to stay cool, and the clock moves a little every minute, to be kind to the screen.
 
 To add a background of your own, make a file in `web/` that exports one function: it gets a place on the page, draws there, and gives back how to stop. Then add its name to `PICTURES` in `web/standby.js`, to `ASSETS` in `lights.py`, and a button to `#pictures` in `web/index.html`.
