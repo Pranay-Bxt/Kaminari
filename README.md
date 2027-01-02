@@ -71,7 +71,7 @@ The laptop has to be awake with the app running. Closing the window does not sto
 
 ### The Dynamic Island
 
-On an iPhone that has one, a look's message grows out of the island: two lights slide out while it is being sent, then it opens and they light up. This only works in the app on your **Home Screen**, while it is open. Pages are not allowed to use the island from the background.
+On an iPhone that has one, a look's message drops out of the island: two lights wait in it while the look is being sent, then it opens and they light up. It opens just below the header, because iOS blurs everything at the very top of the screen. This only works in the app on your **Home Screen**, while it is open. Pages are not allowed to use the island from the background.
 
 ### Without the laptop
 
