@@ -90,6 +90,7 @@ Copy it again after you add looks. The phone and the laptop each remember whethe
 For a tablet or phone that stays on your desk. Press **Standby** in the Looks view: a moving background fills the screen, with a small clock in one corner and the song in the other.
 
 - **The picture button** in the top left corner changes the background. There are six: Rays, Letters, Flux lines, Slats, Light tunnel and Ghost fibers. Each device remembers its own.
+- **Colours from the album,** in the same panel, paints the background in the colours of the song's cover. A red cover makes it red, and a black and white one makes it grey.
 - **Swipe** sideways for the timer. It chimes when it ends, and the clock shows how long is left.
 - **Touch the screen** to bring back the buttons. They fade after a few seconds.
 - **To close it,** press the cross, Escape or the back gesture.
