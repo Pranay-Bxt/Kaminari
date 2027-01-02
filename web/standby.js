@@ -116,6 +116,13 @@ let timer = { length: 25 * MINUTE, left: 25 * MINUTE, end: null }, sound = null;
 try { timer = { ...timer, ...JSON.parse(localStorage.getItem("timer")) }; } catch {}
 if (timer.end && timer.end < Date.now()) timer = { ...timer, left: timer.length, end: null }; // ran out while the page was closed
 
+let rush = null;
+/** The edges fly past while the timer runs and is on the screen. */
+function race() {
+  const on = () => open && box.dataset.view === "timer" && !!timer.end && !still.matches;
+  if (on()) rush ??= import("/focus.js").then((m) => m.default(place, $("#rush"))).catch(() => { rush = null; });
+  rush?.then((go) => go?.(on(), !open));
+}
 const leftNow = () => (timer.end ? Math.max(0, timer.end - Date.now()) : timer.left);
 function keepTimer(change) {
   Object.assign(timer, change);
@@ -133,6 +140,7 @@ function showTimer() {
   $("#clock .left").textContent = `${text} left`;
   $("#clock .left").hidden = !running;
   $("#timer").classList.toggle("running", running);
+  race();
   $("use", go_).setAttribute("href", running ? "#i-pause" : "#i-play");
   go_.setAttribute("aria-label", `${running ? "Pause" : "Start"} the timer`);
   $("#timer-line i").style.width = `${(100 * leftNow()) / timer.length}%`;
@@ -193,6 +201,7 @@ function view(name) {
   box.dataset.view = name;
   opener.setAttribute("aria-pressed", name === "timer");
   $("#standby-close").setAttribute("aria-label", name === "timer" ? "Back to the clock" : "Close standby");
+  race();
 }
 opener.onclick = () => view(box.dataset.view === "timer" ? "clock" : "timer");
 $("#clock .left").onclick = () => view("timer");
@@ -223,6 +232,7 @@ function stop() {
   delete document.documentElement.dataset.standby;
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   choose(false);
+  race();
   putAway([...place.children]);
   song.stop();
   lock?.release();
