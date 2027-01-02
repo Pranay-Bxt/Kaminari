@@ -66,3 +66,30 @@ def card(name, steps):
         "template": "media", "media_title": name, "subtitle": words, "playback_state": "paused",
         "icon": "lightbulb.fill", "accent_color": "#FFD426", "compact_trailing_icon": "lightbulb.fill",
         "image_url": picture and f"{PICTURES}{picture}.jpg", "image_thumbhash": blurred}}
+
+
+def send(name, steps):
+    global status
+    with one_at_a_time:
+        change, secret = card(name, steps), key()
+        if steps is not newest or not change or not secret:
+            return
+        ends = change["state"] == "ended"
+        try:
+            urlopen(Request(CARD + ("" if ends else "?upsert=true"), json.dumps(change).encode(), method="PATCH", headers={
+                "Authorization": f"Bearer {secret}", "Content-Type": "application/merge-patch+json", "User-Agent": "Kaminari"}), timeout=10).close()
+            status = "The card is gone, the lights are off." if ends else f"{name} is on your iPhone."
+        except HTTPError as e:
+            if not (ends and e.code == 404):  # nothing to take away yet
+                status = {401: "PushWard does not know this key. Copy it again.", 403: "This key may not make cards. Use the app's main key.",
+                          429: "PushWard's free limit is used up for now."}.get(e.code, f"PushWard refused the card (error {e.code}).")
+        except OSError:
+            status = "No connection to PushWard."
+
+
+def show(name, steps):
+    """Called after every press. Never makes the lights wait."""
+    global newest
+    if KEPT.exists():
+        newest = steps
+        threading.Thread(target=send, args=(name, steps)).start()
