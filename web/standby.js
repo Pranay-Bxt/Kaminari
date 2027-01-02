@@ -22,6 +22,7 @@ const IN_ALBUM = { // the same settings in the colours of the song's cover
   "flux-lines": ({ main, soft, second }) => ({ colors: [main, soft, second] }),
   "micro-slats": ({ main, pale }) => ({ color: main, glintColor: pale }),
   "light-tunnel": ({ main, second }) => ({ cableColor: main, tunnelColor: main, pulseColor: second }),
+  "ghost-fibers": ({ main, pale, second }) => ({ glowColor: main, lineColor: pale, secondaryColor: second }),
 };
 const place = $("#picture"), choices = $("#pictures"), chooser = $("#standby-picture");
 let picked = "rays", turn = 0;
