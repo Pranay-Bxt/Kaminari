@@ -229,7 +229,7 @@ html::before, body::before, body::after { content: none; }
 @media (max-aspect-ratio: 1/1) {
   .wanders { flex-direction: column; align-items: stretch; justify-content: flex-end; gap: 30px; }
   .liquid { flex: none; }
-  .time { font-size: clamp(76px, 15vw, 124px); }
+  .time { font-size: clamp(99px, 19.5vw, 161px); }
 }
 @media (max-width: 479px) {
   #pictures { grid-template-columns: repeat(2, 132px); }
