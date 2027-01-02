@@ -119,7 +119,7 @@ with patch.object(lights, "connect", FakeBlaster), \
 
     status, text = ask("/")
     assert status == 200 and "app.js" in text
-    assert all(ask(path)[0] == 200 for path in ("/?from=home", "/kit.css", "/app.css", "/app.js", "/scanner.js", "/pictures.webp", "/album.js", "/calm.js", "/tiny-gl.js", "/rays.js", "/gradient-ascii.js", "/flux-lines.js", "/micro-slats.js", "/light-tunnel.js", "/ghost-fibers.js", "/glass.js", "/flip.js", "/inter.woff2", "/standby.js", "/island.js", "/song.js", "/app.webmanifest"))
+    assert all(ask(path)[0] == 200 for path in ("/?from=home", "/kit.css", "/app.css", "/app.js", "/scanner.js", "/pictures.webp", "/album.js", "/calm.js", "/focus.js", "/tiny-gl.js", "/rays.js", "/gradient-ascii.js", "/flux-lines.js", "/micro-slats.js", "/light-tunnel.js", "/ghost-fibers.js", "/glass.js", "/flip.js", "/inter.woff2", "/standby.js", "/island.js", "/song.js", "/app.webmanifest"))
     shown = json.loads(ask("/state")[1])
     assert shown.pop("version") == max(f.stat().st_mtime for f in lights.WEB.iterdir() if f.name in {name for name, _ in lights.ASSETS.values()}), "an open page reloads when this changes"
     assert shown["looks"]["Pink & Purple"] == ["Lamp pink", "Strip purple"] and shown["recent"][-1] == "Strip on"
