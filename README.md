@@ -73,6 +73,14 @@ The laptop has to be awake with the app running. Closing the window does not sto
 
 On an iPhone that has one, a look's message comes out of the island: a slim pill while it is being sent, then a card with your room in its new light. It opens just below the header, because iOS blurs everything at the very top of the screen. This only works in the app on your **Home Screen**, while it is open. Pages are not allowed to use the island from the background.
 
+**To keep the look there all the time,** in the real island and on the Lock Screen, Kaminari can send it to [PushWard](https://pushward.app), a free iPhone app that shows what other programs send it (iOS 26 or later):
+
+1. Install PushWard, sign in and allow Live Activities.
+2. Copy the integration key from its settings. Treat it like a password.
+3. In Kaminari, click the sliders icon, then **Dynamic Island**, and paste the key.
+
+Every look you press then shows up there, also when a sticker, Siri or Google pressed it. **All off** takes it away; otherwise iOS removes it after about 8 hours. The free plan has room for 250 changes a month. PushWard's servers see the name and colours of the look and when you pressed it. They never see your blaster or its key. Without a PushWard key, Kaminari sends nothing.
+
 ### Without the laptop
 
 `phone.py` runs in the free app **a-Shell mini** and talks to the blaster by itself. It needs a blaster with protocol 3.5.
