@@ -561,10 +561,13 @@ class Window(tk.Tk):
         row = tk.Frame(self.body, bg=BG)
         row.pack(fill="x", pady=4)
         self.make_button(row, "Set up the blaster again", self.show_login, BG).pack(side="left", fill="x", expand=True)
-        self.make_button(row, "Google Assistant", self.show_google).pack(side="left", fill="x", expand=True)
-        self.make_button(row, "Spotify", self.show_spotify).pack(side="left", fill="x", expand=True)
         if Phone.show:
             self.make_button(row, "Quit (stops the iPhone app and stickers)", self.destroy, BG).pack(side="left", fill="x", expand=True)
+        row = tk.Frame(self.body, bg=BG)
+        row.pack(fill="x", pady=4)
+        self.make_button(row, "Google Assistant", self.show_google).pack(side="left", fill="x", expand=True)
+        self.make_button(row, "Spotify", self.show_spotify).pack(side="left", fill="x", expand=True)
+        self.make_button(row, "Dynamic Island", self.show_livecard).pack(side="left", fill="x", expand=True)
         self.say(f"On the iPhone: {address()}")
 
     def press(self, name):
@@ -732,6 +735,43 @@ class Window(tk.Tk):
         if messagebox.askyesno(NAME, "Disconnect Spotify? Standby stops showing the song until you sign in again."):
             spotify.forget()
             self.show_spotify()
+
+
+    # The card in the iPhone's Dynamic Island
+
+    def show_livecard(self):
+        self.clear()
+        if livecard.key():
+            self.label("Connected. Press a look: it stays in your iPhone's Dynamic Island and on the Lock Screen until you press All off, or for about 8 hours.")
+            self.button("Disconnect the card", self.drop_livecard)
+        else:
+            def keep():
+                secret = field.get().strip()
+                if not re.fullmatch(r"hlk_\S{8,200}", secret):
+                    return self.say("That key does not look right. It starts with hlk_.")
+                livecard.use(secret)
+                self.show_livecard()
+            self.label("1. Install PushWard from the App Store on your iPhone, sign in and allow Live Activities.")
+            self.label("2. Copy the integration key from its settings and paste it here. It stays on this laptop.")
+            field = self.entry(keep)
+            field.config(show="\u2022")
+            self.button("Connect", keep)
+            self.label("PushWard's servers then see the name and colours of each look you press, and when.", color=DIM)
+        self.button("Back", self.show_home, BG)
+        self.say("")
+        self.watch_livecard(self.body.winfo_children()[0])
+
+    def watch_livecard(self, screen):
+        """Keeps the last result on show until another screen replaces this one."""
+        if screen.winfo_exists():
+            if livecard.status:
+                self.say(livecard.status)
+            self.after(700, lambda: self.watch_livecard(screen))
+
+    def drop_livecard(self):
+        if messagebox.askyesno(NAME, "Disconnect the card? Looks stop showing in the Dynamic Island until you paste the key again."):
+            livecard.use(None)
+            self.show_livecard()
 
 
 def command(text):
