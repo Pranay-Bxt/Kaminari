@@ -234,6 +234,10 @@ html::before, body::before, body::after { content: none; }
 @media (max-width: 479px) {
   #pictures { grid-template-columns: repeat(2, 132px); }
   .liquid { padding: 16px; }
+  /* On a phone the time stands at the top in the middle, like on its lock screen. */
+  .wanders { justify-content: space-between; padding-top: calc(84px + env(safe-area-inset-top)); }
+  .wanders > div:first-child { text-align: center; }
+  .time { justify-content: center; margin-left: 0; }
   #song { gap: 14px; }
   #song-cover img { width: 116px; }
   #song-words #song-title { font-size: 17px; }
