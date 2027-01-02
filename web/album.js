@@ -25,3 +25,11 @@ export function coloursIn(dots) {
   const others = around.filter((a) => a.much > first.much * 0.25 && apart(colour(a).hue, main.hue) > 45);
   return [main, others.length ? colour(others.reduce((a, b) => (b.much > a.much ? b : a))) : main];
 }
+
+const hex = ({ hue, strong }, light) => {
+  const part = (n) => {
+    const k = (n + hue / 30) % 12;
+    return Math.round(255 * (light - strong * Math.min(light, 1 - light) * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, "0");
+  };
+  return `#${part(0)}${part(8)}${part(4)}`;
+};
