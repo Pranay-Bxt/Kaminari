@@ -17,26 +17,33 @@ const PICTURES = { // the file that draws it, and its settings
   "ghost-fibers": { glowColor: "#62106d", lineColor: "#ffffff", secondaryColor: "#2836c9", sparkle: 1.2, particles: 1.6, depthOfField: 1.7, density: 0.7, thickness: 1.3, focusDepth: -0.45, brightness: 0.75 },
 };
 const place = $("#picture"), choices = $("#pictures"), chooser = $("#standby-picture");
-let picked = "rays", end = null;
-try { picked = localStorage.getItem("picture") ?? picked; } catch {}
+let picked = "rays", turn = 0;
+try {
+  picked = localStorage.getItem("picture") ?? picked;
+} catch {}
 if (!PICTURES[picked]) picked = "rays";
 
-function putAway() {
-  const old = $("canvas", place);
-  place.replaceChildren();
-  end?.();
-  end = null;
-  old?.getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext(); // gives the graphics memory back
+const ends = new WeakMap();
+function putAway(layers) {
+  for (const layer of layers) {
+    const old = $("canvas", layer);
+    layer.remove();
+    ends.get(layer)?.();
+    old?.getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext(); // gives the graphics memory back
+  }
 }
 async function paint() {
   for (const b of $$("[data-picture]", choices)) b.setAttribute("aria-pressed", b.dataset.picture === picked);
-  const wanted = picked;
+  const mine = ++turn, name = picked;
   let draw;
-  try { draw = (await import(`/${wanted}.js`)).default; } catch { return toast(noAnswer(), true); }
-  if (!open || wanted !== picked) return; // closed or changed again while it was loading
-  putAway();
-  end = draw(place, PICTURES[wanted]);
-  if (!still.matches) place.animate({ opacity: [0, 1] }, 900);
+  try {
+    draw = (await import(`/${name}.js`)).default;
+  } catch { return toast(noAnswer(), true); }
+  if (!open || mine !== turn) return; // closed or changed again while it was loading
+  const before = [...place.children], layer = place.appendChild(make("div"));
+  ends.set(layer, draw(layer, { ...PICTURES[name] }));
+  if (still.matches) return putAway(before);
+  layer.animate({ opacity: [0, 1] }, 1200).finished.then(() => putAway(before), () => {});
 }
 for (const b of $$("[data-picture]", choices)) {
   b.onclick = () => {
@@ -197,7 +204,7 @@ function stop() {
   delete document.documentElement.dataset.standby;
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   choose(false);
-  putAway();
+  putAway([...place.children]);
   song.stop();
   lock?.release();
   lock = null;
