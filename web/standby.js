@@ -130,7 +130,9 @@ function showTimer() {
   const running = !!timer.end, text = timerText();
   flip($("#timer .time"), text, { all: false, duration: 500 });
   $("#timer .time").setAttribute("aria-label", text);
-  $("#clock .left").textContent = running ? `${text} left` : "";
+  $("#clock .left").textContent = `${text} left`;
+  $("#clock .left").hidden = !running;
+  $("#timer").classList.toggle("running", running);
   $("use", go_).setAttribute("href", running ? "#i-pause" : "#i-play");
   go_.setAttribute("aria-label", `${running ? "Pause" : "Start"} the timer`);
   $("#timer-line i").style.width = `${(100 * leftNow()) / timer.length}%`;
@@ -184,16 +186,16 @@ function wakeControls() {
 }
 for (const t of ["pointermove", "pointerdown", "keydown"]) box.addEventListener(t, wakeControls, { passive: true });
 
-// ---------- Swiping between the clock and the timer ----------
+// ---------- The clock or the timer ----------
 
-const dots = $$("#standby-dots button");
-const markScreen = () => {
-  const at = Math.round(screens.scrollLeft / screens.clientWidth);
-  dots.forEach((b, i) => (i === at ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")));
-};
-dots.forEach((b, i) => { b.onclick = () => screens.scrollTo({ left: i * screens.clientWidth, behavior: smooth() }); });
-screens.addEventListener("scroll", markScreen, { passive: true });
-markScreen();
+const opener = $("#standby-timer");
+function view(name) {
+  box.dataset.view = name;
+  opener.setAttribute("aria-pressed", name === "timer");
+  $("#standby-close").setAttribute("aria-label", name === "timer" ? "Back to the clock" : "Close standby");
+}
+opener.onclick = () => view(box.dataset.view === "timer" ? "clock" : "timer");
+$("#clock .left").onclick = () => view("timer");
 
 // ---------- Opening and closing ----------
 
@@ -205,7 +207,7 @@ function start() {
   document.documentElement.dataset.standby = ""; // the page's own background pauses
   $("#standby-close").focus({ preventScroll: true });
   document.documentElement.requestFullscreen?.({ navigationUI: "hide" }).catch(() => {}); // iPhones have no full screen for pages
-  screens.scrollLeft = 0;
+  view("clock");
   paint();
   delete $("#clock .time").dataset.text; // the time rolls in when standby opens
   tellTime();
@@ -227,7 +229,7 @@ function stop() {
   lock = null;
   refresh();
 }
-$("#standby-close").onclick = stop;
+$("#standby-close").onclick = () => (box.dataset.view === "timer" ? view("clock") : stop());
 addEventListener("keydown", (e) => { if (e.key === "Escape" && open) stop(); });
 document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) stop(); }); // the back gesture
 document.addEventListener("visibilitychange", () => { stayAwake(); });

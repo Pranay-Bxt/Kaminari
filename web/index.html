@@ -175,7 +175,7 @@
   <div id="picture" aria-hidden="true"></div>
   <div id="screens">
     <div class="screen"><div id="clock" class="wanders">
-      <div><p class="date"></p><p class="left"></p><div class="time" role="img"></div></div>
+      <div><p class="date"></p><button class="left" aria-label="Open the timer" hidden></button><div class="time" role="img"></div></div>
       <div id="song" class="liquid" role="group" aria-label="Spotify" hidden>
         <a id="song-cover" target="_blank" rel="noopener" aria-label="Open in Spotify" hidden><img alt=""></a>
         <div id="song-words">
@@ -191,19 +191,18 @@
       </div>
     </div></div>
     <div class="screen"><div id="timer" class="wanders" role="group" aria-label="Timer">
-      <div><p>Timer</p><div class="time" role="img"></div></div>
-      <div class="liquid">
-        <div id="timer-line" class="line" aria-hidden="true"><i></i></div>
-        <div class="timer-row">
-          <button class="round" data-minutes="-5" aria-label="5 minutes less"><svg><use href="#i-minus"/></svg></button>
-          <button class="round big" id="timer-go"><svg><use href="#i-play"/></svg></button>
-          <button class="round" data-minutes="5" aria-label="5 minutes more"><svg><use href="#i-plus"/></svg></button>
-          <button class="round" id="timer-reset" aria-label="Reset the timer"><svg><use href="#i-reset"/></svg></button>
-        </div>
+      <div class="time" role="img"></div>
+      <div id="timer-line" class="line" aria-hidden="true"><i></i></div>
+      <div class="timer-row controls">
+        <button class="round" data-minutes="-5" aria-label="5 minutes less"><svg><use href="#i-minus"/></svg></button>
+        <button class="round big" id="timer-go"><svg><use href="#i-play"/></svg></button>
+        <button class="round" data-minutes="5" aria-label="5 minutes more"><svg><use href="#i-plus"/></svg></button>
+        <button class="round" id="timer-reset" aria-label="Reset the timer"><svg><use href="#i-reset"/></svg></button>
       </div>
     </div></div>
   </div>
   <button class="round controls" id="standby-picture" aria-expanded="false" aria-controls="pictures" aria-label="Choose a background"><svg><use href="#i-picture"/></svg></button>
+  <button class="round controls" id="standby-timer" aria-pressed="false" aria-label="Timer"><svg><use href="#i-timer"/></svg></button>
   <div id="pictures" role="group" aria-label="Backgrounds" hidden>
     <button data-picture="rays"><i aria-hidden="true"></i>Rays</button>
     <button data-picture="gradient-ascii"><i aria-hidden="true"></i>Letters</button>
@@ -214,7 +213,6 @@
     <button id="album" role="switch" aria-checked="false">Colours from the album<span aria-hidden="true"></span></button>
   </div>
   <button class="round controls" id="standby-close" aria-label="Close standby"><svg><use href="#i-x"/></svg></button>
-  <div id="standby-dots" class="controls"><button aria-label="Clock"></button><button aria-label="Timer"></button></div>
 </section>
 
 <div id="sky" aria-hidden="true"></div>
