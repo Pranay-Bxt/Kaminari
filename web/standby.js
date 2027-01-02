@@ -170,6 +170,7 @@ function tickTimer() {
 }
 go_.onclick = () => {
   sound ??= new (window.AudioContext ?? window.webkitAudioContext)(); // only a tap may switch sound on
+  if (!timer.end && !still.matches) $("#timer .time").animate({ scale: [1, 0.94, 1.05, 1] }, { duration: 900, easing: "ease-out" }); // ready, steady, go
   timer.end ? keepTimer({ left: leftNow(), end: null }) : keepTimer({ end: Date.now() + timer.left });
 };
 for (const b of $$("[data-minutes]", box)) {
