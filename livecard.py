@@ -50,3 +50,19 @@ def colours(steps):
         if what and not NOT_A_COLOUR.fullmatch(what):
             found[lamp] = "effect" if "mode" in what else what
     return (found["Stand"], found["Strip"]) if {"Stand", "Strip"} <= set(found) else None
+
+
+def card(name, steps):
+    """The change to send for a look, or None if the card should stay as it is."""
+    if all(step.endswith(" off") for step in steps) and len(steps) > 1:
+        return {"state": "ended", "dismissal_ttl": 0}
+    pair = colours(steps)
+    if not pair:
+        return None
+    picture, blurred = ROOMS.get(pair, (None, None))
+    stand, strip = pair
+    words = f"Both lights {'on an effect' if stand == 'effect' else stand}" if stand == strip else f"{stand.capitalize()} and {strip}"
+    return {"name": "Kaminari", "state": "ongoing", "content": {
+        "template": "media", "media_title": name, "subtitle": words, "playback_state": "paused",
+        "icon": "lightbulb.fill", "accent_color": "#FFD426", "compact_trailing_icon": "lightbulb.fill",
+        "image_url": picture and f"{PICTURES}{picture}.jpg", "image_thumbhash": blurred}}
