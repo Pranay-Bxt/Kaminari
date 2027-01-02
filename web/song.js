@@ -3,7 +3,7 @@
 
 const song = (() => {
 const row = $("#song");
-let running = false, next, now = null, got = 0;
+let running = false, next, now = null, got = 0, shown;
 
 const place = () => (now.playing ? Math.min(now.long, now.at + performance.now() - got) : now.at);
 const clockOf = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
@@ -24,6 +24,10 @@ function put() {
   const cover = $("#song-cover"), picture = $("img", cover);
   cover.hidden = !now.cover;
   if (now.cover && picture.src !== now.cover) picture.src = now.cover;
+  if (shown !== now.cover) {
+    shown = now.cover;
+    document.dispatchEvent(new Event("cover"));
+  }
   if (now.link) cover.href = now.link; else cover.removeAttribute("href");
   const main = $("[data-song=play], [data-song=pause]", row);
   main.dataset.song = now.playing ? "pause" : "play";
