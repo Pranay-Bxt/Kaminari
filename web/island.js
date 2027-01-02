@@ -17,7 +17,8 @@ function topOf() {
 function there() {
   if (!navigator.standalone || innerWidth > innerHeight) return false; // not the app, or the phone lies on its side
   const top = topOf();
-  el.style.setProperty("--top", top ? `${top + 68}px` : "6px");
+  el.classList.toggle("joined", !top);
+  el.style.setProperty("--top", `${top + 68}px`);
   return true;
 }
 function light(lamp, now) {
@@ -39,16 +40,27 @@ function wait(name) {
   $(".shot", el).replaceChildren(room(after));
   $("b", el).textContent = name;
   $("span", el).textContent = wordsOf(after);
+  document.documentElement.classList.toggle("island-open", el.classList.contains("joined"));
   el.dataset.at = "sending";
 }
 /** The look is on: the ring makes room for the two lights, which come on. */
 function show() {
   el.dataset.at = "on";
-  closing = setTimeout(close, 2600);
+  closing = setTimeout(shrink, 2300);
+}
+/** Its last moment: a small pill with the two lights. */
+function shrink() {
+  el.dataset.at = "small";
+  closing = setTimeout(close, 1500);
 }
 function close() {
   clearTimeout(closing);
-  delete el.dataset.at;
+  if (el.dataset.at === "small") el.dataset.at = "away"; // it leaves as small as it is
+  else delete el.dataset.at;
+  closing = setTimeout(() => {
+    delete el.dataset.at;
+    document.documentElement.classList.remove("island-open");
+  }, 340);
 }
 return { there, wait, show, close };
 })();
