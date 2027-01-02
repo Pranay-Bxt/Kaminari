@@ -20,6 +20,7 @@ const IN_ALBUM = { // the same settings in the colours of the song's cover
   rays: ({ main, second }) => ({ main, second }),
   "gradient-ascii": ({ deep, main, soft, pale }) => ({ colors: [deep, pale, soft, main] }),
   "flux-lines": ({ main, soft, second }) => ({ colors: [main, soft, second] }),
+  "micro-slats": ({ main, pale }) => ({ color: main, glintColor: pale }),
 };
 const place = $("#picture"), choices = $("#pictures"), chooser = $("#standby-picture");
 let picked = "rays", turn = 0;
