@@ -203,6 +203,11 @@ html::before, body::before, body::after { content: none; }
 #pictures button:nth-child(6) { --n: 5; }
 #pictures [aria-pressed="true"] { color: #fff; }
 #pictures [aria-pressed="true"] i { box-shadow: 0 0 0 2px #fff; }
+#pictures #album { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 2px; font-size: 15px; color: rgb(255 255 255 / 0.92); }
+#album span { width: 46px; height: 28px; padding: 3px; border-radius: 28px; background: rgb(255 255 255 / 0.2); transition: background 0.2s; }
+#album span::before { content: ""; display: block; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform 0.2s; }
+#album[aria-checked="true"] span { background: #34c759; }
+#album[aria-checked="true"] span::before { transform: translateX(18px); }
 #song { display: flex; align-items: center; gap: 18px; }
 #song[hidden] { display: none; }
 /* Spotify's rules: the whole cover, hardly rounded, nothing on top of it, its sign beside it and a way back to it. */
