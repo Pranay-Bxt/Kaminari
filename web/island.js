@@ -1,4 +1,4 @@
-// On an iPhone with a Dynamic Island, a look's message drops out of the island.
+// On an iPhone with a Dynamic Island, a look's message comes out of the island.
 // Only in the app on the Home Screen: there the page reaches up behind the island. Everywhere else the normal message stays.
 
 const island = (() => {
@@ -31,16 +31,17 @@ const wordsOf = (now) => {
   const [a, b] = LAMPS.map((lamp) => wordOf(now[lamp]));
   return a === b ? `Both lights ${a === "Effect" ? "on an effect" : a.toLowerCase()}` : `${a} and ${b.toLowerCase()}`;
 };
-/** While a look is on its way: a drop falls out of the island and its two lights wait. */
+/** While a look is on its way: a slim pill with its name and a turning ring. */
 function wait(name) {
   clearTimeout(closing);
   const after = replay([name]);
   LAMPS.forEach((lamp) => light(lamp, after[lamp]));
+  $(".shot", el).replaceChildren(room(after));
   $("b", el).textContent = name;
   $("span", el).textContent = wordsOf(after);
   el.dataset.at = "small";
 }
-/** The look is on: the drop opens and the lights come on. */
+/** The look is on: the pill opens into a card with the room in its new light. */
 function show() {
   el.dataset.at = "big";
   closing = setTimeout(close, 2600);
