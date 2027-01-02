@@ -1,11 +1,11 @@
-// In the app on an iPhone's Home Screen, a look's message is a card at the top, like one of Apple's own.
+// In the app on an iPhone's Home Screen, a look's message grows out of the Dynamic Island, like one of Apple's own.
 // Everywhere else the normal message stays.
 
 const island = (() => {
 const el = $("#island");
 let closing;
 
-/** How much the phone keeps free at the top: nothing if the page starts below the status bar. */
+/** How much the phone keeps free at the top: 59 or more means there is an island, and the page reaches behind it. */
 function topOf() {
   const probe = make("div");
   probe.style.cssText = "position:fixed;top:0;height:env(safe-area-inset-top);visibility:hidden";
@@ -15,10 +15,9 @@ function topOf() {
   return high;
 }
 function there() {
-  if (!navigator.standalone || innerWidth > innerHeight) return false; // not the app, or the phone lies on its side
-  const top = topOf();
-  el.classList.toggle("joined", !top);
-  el.style.setProperty("--top", `${top + 68}px`);
+  const top = navigator.standalone ? topOf() : 0;
+  if (top < 59) return false; // no island, or the phone lies on its side
+  el.style.setProperty("--top", `${top - 48}px`);
   return true;
 }
 function light(lamp, now) {
@@ -40,7 +39,6 @@ function wait(name) {
   $(".shot", el).replaceChildren(room(after));
   $("b", el).textContent = name;
   $("span", el).textContent = wordsOf(after);
-  document.documentElement.classList.toggle("island-open", el.classList.contains("joined"));
   el.dataset.at = "sending";
 }
 /** The look is on: the ring makes room for the two lights, which come on. */
@@ -48,19 +46,14 @@ function show() {
   el.dataset.at = "on";
   closing = setTimeout(shrink, 2300);
 }
-/** Its last moment: a small pill with the two lights. */
+/** Its last moment: a pill around the island with one light on each side. */
 function shrink() {
   el.dataset.at = "small";
   closing = setTimeout(close, 1500);
 }
 function close() {
   clearTimeout(closing);
-  if (el.dataset.at === "small") el.dataset.at = "away"; // it leaves as small as it is
-  else delete el.dataset.at;
-  closing = setTimeout(() => {
-    delete el.dataset.at;
-    document.documentElement.classList.remove("island-open");
-  }, 340);
+  delete el.dataset.at;
 }
 return { there, wait, show, close };
 })();
