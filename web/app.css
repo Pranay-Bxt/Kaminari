@@ -175,7 +175,7 @@ html::before, body::before, body::after { content: none; }
 .wanders { height: 100%; display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; padding: 0 max(clamp(24px, 5.5vw, 84px), env(safe-area-inset-right)) calc(clamp(56px, 10dvh, 92px) + env(safe-area-inset-bottom)) max(clamp(24px, 5.5vw, 84px), env(safe-area-inset-left)); transition: transform 6s ease-in-out; }
 .wanders > div:first-child { flex: none; }
 .wanders p { font-size: clamp(16px, 2.5dvh, 22px); font-weight: 500; letter-spacing: -0.01em; color: rgb(255 255 255 / 0.72); font-variant-numeric: tabular-nums; }
-.time { display: flex; height: 1em; margin: 0.06em 0 -0.12em -0.05em; font-size: clamp(64px, 13dvh, 120px); font-weight: 600; line-height: 1.2; letter-spacing: 0; font-variant-numeric: tabular-nums; perspective: 1000px; }
+.time { display: flex; height: 1em; margin: 0.06em 0 -0.12em -0.05em; font-size: clamp(83px, 17dvh, 156px); font-weight: 600; line-height: 1.2; letter-spacing: 0; font-variant-numeric: tabular-nums; perspective: 1000px; }
 .cube { position: relative; height: 1.2em; margin-top: -0.1em; margin-right: -0.035em; transform-style: preserve-3d; transform: translateZ(-0.6em) rotateX(90deg); }
 .cube .size { visibility: hidden; }
 .cube b { position: absolute; inset: 0; text-align: center; font-weight: inherit; backface-visibility: hidden; transform: translateZ(0.6em); opacity: 0; }
