@@ -18,6 +18,7 @@ const PICTURES = { // the file that draws it, and its settings
 };
 const IN_ALBUM = { // the same settings in the colours of the song's cover
   rays: ({ main, second }) => ({ main, second }),
+  "gradient-ascii": ({ deep, main, soft, pale }) => ({ colors: [deep, pale, soft, main] }),
 };
 const place = $("#picture"), choices = $("#pictures"), chooser = $("#standby-picture");
 let picked = "rays", turn = 0;
