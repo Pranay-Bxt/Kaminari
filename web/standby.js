@@ -24,10 +24,11 @@ const IN_ALBUM = { // the same settings in the colours of the song's cover
   "light-tunnel": ({ main, second }) => ({ cableColor: main, tunnelColor: main, pulseColor: second }),
   "ghost-fibers": ({ main, pale, second }) => ({ glowColor: main, lineColor: pale, secondaryColor: second }),
 };
-const place = $("#picture"), choices = $("#pictures"), chooser = $("#standby-picture");
-let picked = "rays", turn = 0;
+const place = $("#picture"), choices = $("#pictures"), chooser = $("#standby-picture"), album = $("#album");
+let picked = "rays", fromAlbum = false, turn = 0;
 try {
   picked = localStorage.getItem("picture") ?? picked;
+  fromAlbum = localStorage.getItem("album") === "on";
 } catch {}
 if (!PICTURES[picked]) picked = "rays";
 
@@ -42,17 +43,24 @@ function putAway(layers) {
 }
 async function paint() {
   for (const b of $$("[data-picture]", choices)) b.setAttribute("aria-pressed", b.dataset.picture === picked);
+  album.setAttribute("aria-checked", fromAlbum);
   const mine = ++turn, name = picked;
-  let draw;
+  let draw, colours;
   try {
     draw = (await import(`/${name}.js`)).default;
+    if (fromAlbum) colours = await (await import("/album.js")).albumColours(song.cover);
   } catch { return toast(noAnswer(), true); }
   if (!open || mine !== turn) return; // closed or changed again while it was loading
   const before = [...place.children], layer = place.appendChild(make("div"));
-  ends.set(layer, draw(layer, { ...PICTURES[name] }));
+  ends.set(layer, draw(layer, { ...PICTURES[name], ...(colours && IN_ALBUM[name](colours)) }));
   if (still.matches) return putAway(before);
   layer.animate({ opacity: [0, 1] }, 1200).finished.then(() => putAway(before), () => {});
 }
+album.onclick = () => {
+  fromAlbum = !fromAlbum;
+  try { localStorage.setItem("album", fromAlbum ? "on" : "off"); } catch {}
+  paint();
+};
 for (const b of $$("[data-picture]", choices)) {
   b.onclick = () => {
     if (picked === b.dataset.picture) return;
